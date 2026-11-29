@@ -283049,5 +283049,11 @@
         "id": "26945263"
       }
     ]
+  },
+  {
+    "url": "https://companionsfan.cz/en/",
+    "title": "Companions Fan",
+    "desc": "Independent coverage of Animates, an AI companion app, with release news, guides, character profiles, and FAQs in Czech, English, and Japanese.",
+    "feed": "https://companionsfan.cz/rss.php?lang=en"
   }
 ]
