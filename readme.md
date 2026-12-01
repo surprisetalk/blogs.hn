@@ -117,16 +117,19 @@ Normalize it by hand with:
 deno run --allow-read=blogs.json --allow-write=blogs.json refresh.ts --fmt
 ```
 
-Run `git config core.hooksPath .githooks` once per clone, and every commit runs
-the same checks as CI.
+Run `deno install` and `git config core.hooksPath .githooks` once per clone.
+Then every commit runs the same checks as CI, plus gitleaks and shellcheck.
+`deno task check` runs the formatter, linter, typechecker, and tests offline: it
+reads only deno's cache, which `deno install` fills.
 
 ## Status
 
 `deno task status` grades production blogs.hn and exits 1 when any condition
-scores below 1.0. A monitor runs it every hour. The `blogs-deploy` timer on pc
-(`flake.nix` in surprisetalk/pc) POSTs the Cloudflare Pages deploy hook every 2
-hours. The hook URL is a secret in `.env.deploy`. `deno task check` runs the
-formatter, linter, typechecker, and tests.
+scores below 1.0. snitch runs it every hour on pc. It times the front page and
+asks GitHub for the oldest open pull request. It reads `blogs.json` at
+`origin/main`, which pc's `developer-pull` fetches every hour. The
+`blogs-deploy` timer on pc (`flake.nix` in surprisetalk/pc) POSTs the Cloudflare
+Pages deploy hook every 2 hours. The hook URL is a secret in `.env.deploy`.
 
 ## Activity
 

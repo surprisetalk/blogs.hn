@@ -1,10 +1,19 @@
 #!/bin/sh
-# The same checks as .github/workflows/ci.yml.
+# The checks of .github/workflows/ci.yml, plus gitleaks and shellcheck. It makes no network call.
 set -e
 for tool in gitleaks shellcheck; do command -v "$tool" >/dev/null || { echo "pre-commit: expected $tool on PATH, received none. Fix: brew install $tool" >&2; exit 1; }; done
-# gitleaks scans each commit that main@origin lacks, @ included. Alternative: gitleaks dir. It ignores .gitignore, so it scans .env and node_modules.
-ids=$(jj log --no-graph -r 'trunk()..@' -T 'commit_id ++ " "')
-gitleaks git --no-banner --redact -v --log-level warn --log-opts="--no-walk ${ids% }"
-jj file list 'glob:**/*.sh' | xargs shellcheck -x -P SCRIPTDIR .githooks/pre-commit
-deno task check
+export DENO_NO_UPDATE_CHECK=1
+# jj ci runs this hook in a jj clone, such as pc's blogs-refresh, and git commit runs it in a git-only clone, such as pc's ~/Developer/blogs.hn.
+if jj root >/dev/null 2>&1; then
+  # gitleaks scans each commit that main@origin lacks, @ included. Alternative: gitleaks dir. It ignores .gitignore, so it scans .env and node_modules.
+  ids=$(jj log --no-graph -r 'trunk()..@' -T 'commit_id ++ " "')
+  gitleaks git --no-banner --redact -v --log-level warn --log-opts="--no-walk ${ids% }"
+  jj file list 'glob:**/*.sh' .githooks/pre-commit | xargs shellcheck -x -P SCRIPTDIR
+else
+  gitleaks git --pre-commit --staged --no-banner --redact -v --log-level warn
+  git ls-files '*.sh' .githooks/pre-commit | xargs shellcheck -x -P SCRIPTDIR
+fi
+# deno task downloads the npm imports before it runs a task (Deno 2.9.8), and --node-modules-dir=manual stops that.
+# Then a cold cache fails at the task's --cached-only steps instead of a download.
+deno task --node-modules-dir=manual check || { echo "pre-commit: expected deno task check to pass, received the failure above. Fix: read it. For a package not in deno's cache, run deno install once." >&2; exit 1; }
 node build.js

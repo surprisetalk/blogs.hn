@@ -16,5 +16,7 @@ jobs:
       - uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      # deno task check reads only deno's cache.
+      - run: deno install
       - run: deno task check
       - run: node build.js

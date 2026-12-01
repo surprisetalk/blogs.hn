@@ -1,14 +1,11 @@
 import { ageS, FEED_SKEW_S, page, SKEW_S } from "./status.ts";
 import { statsOf } from "./refresh.ts";
 
-// Runs the real status command against production. Offline, every condition scores 0, and the test still holds.
+// Runs the real status command with no network permission, so the pre-commit hook stays offline. The four network
+// conditions score 0. snitch's hourly run of deno task status grades production.
 Deno.test("status grades five conditions and exits 1 exactly when one is below 1.0", async () => {
   const { code, stdout, stderr } = await new Deno.Command("deno", {
-    args: [
-      "run",
-      "--allow-net=blogs.hn,api.github.com,raw.githubusercontent.com",
-      "status.ts",
-    ],
+    args: ["run", "--no-prompt", "--allow-run=git", "status.ts"],
     cwd: import.meta.dirname,
     stdout: "piped",
     stderr: "piped",

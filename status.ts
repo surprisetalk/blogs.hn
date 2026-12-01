@@ -1,8 +1,8 @@
 // deno task status: grades production blogs.hn for snitch. Exits 1 when a condition scores below 1.0.
 
 const SITE = "https://blogs.hn";
-const BLOGS_JSON =
-  "https://raw.githubusercontent.com/surprisetalk/blogs.hn/main/blogs.json";
+// NOTE: Read main's blogs.json from this clone's origin/main, which pc's developer-pull fetches each hour. Alternative: download it from raw.githubusercontent.com. It has no hour of lag, but its 9 MB took 0.1 to 1 s of the 1 s status budget.
+const BLOGS_JSON = "origin/main:blogs.json";
 const PULLS =
   "https://api.github.com/repos/surprisetalk/blogs.hn/pulls?state=open&sort=created&direction=asc&per_page=1";
 const TIMEOUT_MS = 15_000;
@@ -72,20 +72,22 @@ const get = async (url: string, method = "GET") => {
   return body;
 };
 
-const getJson = async (url: string): Promise<unknown> => {
-  const body = await get(url);
+const json = (source: string, body: string): unknown => {
   try {
     return JSON.parse(body);
   } catch (e) {
     throw new Error(
-      `${url}: expected JSON, received ${body.length} bytes that fail to parse: ${e}.`,
+      `${source}: expected JSON, received ${body.length} bytes that fail to parse: ${e}.`,
     );
   }
 };
 
+// TODO: You: blogs-deploy stores the site and pull-request probes, so status reads a file and makes no network call.
+//   1. In /etc/nixos/flake.nix, blogs-deploy: set `path = [ pkgs.curl pkgs.deno ];`, add `WorkingDirectory = "/home/taylor/Developer/blogs.hn";` and `TimeoutStartSec = "20min";` to serviceConfig, and append `deno task probe` to its script.
+//   2. Add `deno task probe`: poll blogs.hn every 30 s, at most 15 min, until its <meta name="built"> is newer than the POST. Then time the page, read the oldest open pull request, and write both with probed_at to a gitignored status.json.
+//   3. status.ts reads status.json, and each of the four conditions scores 0 when probed_at is over 3 hours old.
+//   NOTE: The deploy is the event that changes the page. Alternative: keep both probes live here. They take about 0.5 s, and a page that passes at 0.9 s pushes status past its 1 s limit.
 const site = async () => {
-  // Deno's first fetch spends about 1 s on its own DNS and TLS setup. Warm the connection, then time the page.
-  await get(SITE, "HEAD");
   const start = performance.now();
   const html = await get(SITE);
   return { ms: performance.now() - start, ...page(html) };
@@ -101,7 +103,20 @@ const builtAgeS = (built: string | undefined) => {
 };
 
 const refreshAgeS = async () => {
-  const blogs = await getJson(BLOGS_JSON);
+  const git = await new Deno.Command("git", {
+    args: ["cat-file", "blob", BLOGS_JSON],
+    cwd: import.meta.dirname,
+    stdout: "piped",
+    stderr: "piped",
+  }).output();
+  if (!git.success) {
+    throw new Error(
+      `git cat-file blob ${BLOGS_JSON}: expected main's blogs.json, received exit ${git.code}: ${
+        new TextDecoder().decode(git.stderr).trim()
+      }. Fix: git fetch origin, then check developer-pull on pc.`,
+    );
+  }
+  const blogs = json(BLOGS_JSON, new TextDecoder().decode(git.stdout));
   if (!Array.isArray(blogs)) {
     throw new Error(
       `${BLOGS_JSON}: expected an array, received ${typeof blogs}.`,
@@ -135,7 +150,7 @@ const refreshAgeS = async () => {
 };
 
 const oldestPrAgeS = async () => {
-  const pulls = await getJson(PULLS);
+  const pulls = json(PULLS, await get(PULLS));
   if (!Array.isArray(pulls)) {
     throw new Error(`${PULLS}: expected an array, received ${typeof pulls}.`);
   }
@@ -165,12 +180,14 @@ const orZero = async <T>(f: () => T | Promise<T>) => {
 };
 
 if (import.meta.main) {
-  // The homepage goes first, so the 8 MB blogs.json download does not slow its timing.
-  const s = await orZero(site);
-  const [refresh, pr] = await Promise.all([
+  // Deno's first fetch spends time on its own DNS and TLS setup. A HEAD warms the connection beside the other checks.
+  // Then the page is timed alone, so neither the blogs.json parse nor a slow GitHub answer slows its timing.
+  const [warm, refresh, pr] = await Promise.all([
+    orZero(() => get(SITE, "HEAD")),
     orZero(refreshAgeS),
     orZero(oldestPrAgeS),
   ]);
+  const s = warm === null ? null : await orZero(site);
   const built = s === null ? null : await orZero(() => builtAgeS(s.built));
   const conditions: Record<string, { "0": number }> = {
     "blogs.hn loads in under 1 s.": { "0": s ? 1000 / Math.max(s.ms, 1) : 0 },
