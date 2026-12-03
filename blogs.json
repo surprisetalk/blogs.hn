@@ -191988,6 +191988,16 @@
     "x": "https://x.com/NickGeorgeSEO"
   },
   {
+    "url": "https://www.piergiuseppedabbraccio.com/en/articles/",
+    "title": "Piergiuseppe D'Abbraccio",
+    "desc": "Articles on Python, SQLite and backend engineering by the author of tinyjobs, a Python job queue.",
+    "feed": "https://www.piergiuseppedabbraccio.com/rss.xml",
+    "active_at": "2026-12-01T00:00:00Z",
+    "posts": 2,
+    "cadence": 13,
+    "github": "https://github.com/Piergiuseppe"
+  },
+  {
     "url": "https://thingspool.net/library.html",
     "title": "ThingsPool",
     "desc": "Writings on philosophy, game design, mathematics and programming by Youngjin Kang, with art and small browser games.",
