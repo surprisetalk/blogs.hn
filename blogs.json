@@ -191988,6 +191988,17 @@
     "x": "https://x.com/NickGeorgeSEO"
   },
   {
+    "url": "https://www.alekseialeinikov.com/en/blog",
+    "title": "Aleksei Aleinikov — DevOps, Cloud & AI Engineering Blog",
+    "desc": "Personal ad-free engineering blog by Aleksei Aleinikov covering DevOps, Cloud Security, Kubernetes, Google Cloud, PostgreSQL, AI infrastructure, and hardware lab benchmarks.",
+    "about": "https://www.alekseialeinikov.com/en",
+    "feed": "https://www.alekseialeinikov.com/feed-en.xml",
+    "github": "https://github.com/LF3551",
+    "bluesky": "https://bsky.app/profile/alekseialeinikov.com",
+    "x": "https://x.com/Aleksei_gr1",
+    "mastodon": "https://mastodon.social/@aleksei_aleinikov"
+  },
+  {
     "url": "https://thingspool.net/library.html",
     "title": "ThingsPool",
     "desc": "Writings on philosophy, game design, mathematics and programming by Youngjin Kang, with art and small browser games.",
