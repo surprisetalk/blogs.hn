@@ -141314,6 +141314,12 @@
     ]
   },
   {
+    "url": "https://java-architect.blogspot.com",
+    "title": "Java, Python, PostgreSQL, AI & Computer Vision",
+    "desc": "Practical tutorials and code examples on Java, Spring, Python, PostgreSQL and computer vision.",
+    "feed": "https://java-architect.blogspot.com/feeds/posts/default"
+  },
+  {
     "url": "https://joshleeb.com",
     "title": "Joshleeb's Blog",
     "tags": [
