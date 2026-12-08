@@ -18,7 +18,9 @@ import {
 
 // pc's llama-cpp-embed serves nomic-embed-text-v1.5 (768 dimensions) here.
 const EMBED = "http://127.0.0.1:8081/v1/embeddings";
-// pc's llama-cpp serves Gemma here.
+// TODO: `deno task topics` names each topic with Anthropic's Haiku, because pc runs no Gemma on 8080 since 2026-12-08.
+//   1. POST to https://api.anthropic.com/v1/messages with the Haiku model that vixing's cli.ts names in NAME_MODEL. Read ANTHROPIC_API_KEY from .env, and add it to the task's --allow-env in deno.json.
+//   2. Drop `chat_template_kwargs` and the Gemma comments. Keep the tag prompt and the tag check.
 const CHAT = "http://127.0.0.1:8080/v1/chat/completions";
 const DIM = 768;
 // llama-cpp-embed runs 4 slots; one request of 32 texts keeps them busy.
