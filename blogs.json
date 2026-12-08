@@ -230424,6 +230424,13 @@
     "x": "https://x.com/BAMFstyle"
   },
   {
+    "url": "https://www.netguru.net.nz/news",
+    "title": "NetGuru! — News & notes",
+    "desc": "I'm Kelvin, a freelance web developer in Auckland. I write plain-English notes on WordPress, Shopify, PHP updates, site speed and SEO for small businesses.",
+    "city": "Auckland, NZ",
+    "feed": "https://www.netguru.net.nz/news/rss.xml"
+  },
+  {
     "url": "https://banagale.com",
     "title": "Rob",
     "tags": [
