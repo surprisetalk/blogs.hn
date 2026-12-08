@@ -192354,6 +192354,13 @@
     "x": "https://x.com/NickGeorgeSEO"
   },
   {
+    "url": "https://mm7382.github.io/pec-ai-agent-training/journal.html",
+    "title": "Future Lab Journal",
+    "desc": "Near-daily essays by an engineer in Taiwan on AI agents, films, self-driving, books and the future of everyday life. Bilingual (English/Traditional Chinese).",
+    "feed": "https://mm7382.github.io/pec-ai-agent-training/journal-feed-en.xml",
+    "github": "https://github.com/mm7382"
+  },
+  {
     "url": "https://thingspool.net/library.html",
     "title": "ThingsPool",
     "desc": "Writings on philosophy, game design, mathematics and programming by Youngjin Kang, with art and small browser games.",
