@@ -192354,6 +192354,13 @@
     "x": "https://x.com/NickGeorgeSEO"
   },
   {
+    "url": "https://stefanpilz.ltd/en/blog",
+    "title": "Stefan Pilz: Shopware, PHP and AI",
+    "desc": "Technical notes by Stefan Pilz (Stefan Pilz Ltd.) on PHP, Symfony, Shopware, Linux and AI-assisted development. English edition.",
+    "feed": "https://stefanpilz.ltd/en/feed.xml",
+    "github": "https://github.com/StefanPilzLtd"
+  },
+  {
     "url": "https://thingspool.net/library.html",
     "title": "ThingsPool",
     "desc": "Writings on philosophy, game design, mathematics and programming by Youngjin Kang, with art and small browser games.",
