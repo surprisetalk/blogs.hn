@@ -178047,17 +178047,18 @@
     ]
   },
   {
-    "url": "https://blog.mihaisafta.com",
-    "desc": "Mihai Safta's blog - toughts about computing",
+    "url": "https://mihai-safta.dev",
+    "title": "Mihai Safta",
+    "desc": "Personal software, C programming, raylib, experimental interfaces and AI-assisted development",
     "tags": [
       "apps"
     ],
     "city": "Bucharest, RO",
-    "about": "https://blog.mihaisafta.com/about",
-    "feed": "https://blog.mihaisafta.com/index.xml",
-    "active_at": "2026-10-18T11:07:00Z",
+    "about": "https://mihai-safta.dev/about/",
+    "feed": "https://mihai-safta.dev/index.xml",
+    "active_at": "2026-12-17T14:01:01Z",
     "posts": 10,
-    "cadence": 114.8,
+    "cadence": 60.1,
     "github": "https://github.com/saftacatalinmihai",
     "bluesky": "https://bsky.app/profile/mihai-safta.bsky.social",
     "x": "https://x.com/mihaisafta_",
