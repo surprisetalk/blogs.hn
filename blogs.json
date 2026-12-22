@@ -135506,7 +135506,7 @@
     "tags": [
       "linux"
     ],
-    "feed": "https://www.da.vidbuchanan.co.uk/rss.xml",
+    "feed": "https://www.da.vidbuchanan.co.uk/blog/rss.xml",
     "hn": [
       {
         "created_at": "2024-07-17T16:41:38Z",
@@ -142047,7 +142047,7 @@
     "tags": [
       "pl"
     ],
-    "feed": "https://duriansoftware.com/index.rss",
+    "feed": "https://duriansoftware.com/joe/index.rss",
     "github": "https://github.com/jckarter",
     "hn": [
       {
@@ -148413,7 +148413,7 @@
     "tags": [
       "hacking"
     ],
-    "feed": "https://lottia.net/atom.xml",
+    "feed": "https://lottia.net/notes/atom.xml",
     "hn": [
       {
         "created_at": "2024-11-12T00:09:37Z",
@@ -177133,7 +177133,7 @@
     "tags": [
       "pl"
     ],
-    "feed": "https://brianmckenna.org/feed",
+    "feed": "https://brianmckenna.org/blog/feed",
     "mastodon": "https://mastodon.social/@puffnfresh",
     "hn": [
       {
@@ -178024,7 +178024,7 @@
     "tags": [
       "software"
     ],
-    "feed": "https://sebastiano.tronto.net/feed.xml",
+    "feed": "https://sebastiano.tronto.net/blog/feed.xml",
     "hn": [
       {
         "created_at": "2025-09-28T13:00:16Z",
@@ -212708,7 +212708,7 @@
   {
     "url": "https://swingleydev.com/blog",
     "title": "Blog – Swingley Development",
-    "feed": "https://swingleydev.com/index.xml"
+    "feed": "https://swingleydev.com/blog/index.xml"
   },
   {
     "url": "https://swizec.com/blog",
@@ -276717,7 +276717,7 @@
     "tags": [
       "homelab"
     ],
-    "feed": "https://sven.stormbind.net/index.rss",
+    "feed": "https://sven.stormbind.net/blog/index.rss",
     "hn": [
       {
         "created_at": "2019-08-03T16:03:36Z",
