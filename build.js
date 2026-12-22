@@ -131,18 +131,22 @@ for (const blog of qualified) {
   }
 }
 
+// NFKD leaves these letters whole.
+const FOLD = { ł: "l", ø: "o", đ: "d", ß: "ss", æ: "ae", œ: "oe", ı: "i" };
 // "Zürich, CH" lives at /city/zurich-ch.
 const slug = (city) =>
   city.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+    .replace(/[łøđßæœı]/g, (c) => FOLD[c])
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 // NOTE: Cities whose names fold to one slug ("Belém, BR" and "Belem, BR") share one page under both names. Alternative: fail the build. One blog in a small town then stops every deploy.
 const cities = new Map();
 for (const blog of qualified) {
   if (blog.city === undefined) continue;
   const s = typeof blog.city === "string" ? slug(blog.city) : "";
-  if (!s) {
+  // "東京, JP" would fold to "jp" and share a page with every such city.
+  if (!/-[a-z]{2}$/.test(s)) {
     throw new Error(
-      `build.js: expected ${blog.url} to have a city with letters or digits, received ${
+      `build.js: expected ${blog.url} to have a city in Latin letters, received ${
         JSON.stringify(blog.city)
       }. Fix: write the city in blogs.json as "City, CC".`,
     );

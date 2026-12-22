@@ -71,6 +71,13 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
       }, {
         url: "https://untitled.example",
         feed: "https://untitled.example/feed.xml",
+      }, {
+        url: "https://example.net",
+        title: "Example",
+        desc: "A description long enough to qualify for the front page.",
+        feed: "https://example.net/feed.xml",
+        active_at: new Date().toISOString(),
+        city: "Wrocław, PL",
       }]),
     );
     const { code, stderr } = await new Deno.Command("node", {
@@ -81,7 +88,7 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
     if (code !== 0) throw new Error(new TextDecoder().decode(stderr));
     const html = await Deno.readTextFile(`${dir}/dist/index.html`);
     const p = page(html);
-    if (p.blogs !== 2) throw new Error(`expected 2 blogs, received ${p.blogs}`);
+    if (p.blogs !== 3) throw new Error(`expected 3 blogs, received ${p.blogs}`);
     if (p.built === undefined || ageS(p.built, "built", SKEW_S) > 60) {
       throw new Error(`expected a fresh build stamp, received ${p.built}`);
     }
@@ -104,10 +111,10 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
     const opml = await Deno.readTextFile(`${dir}/dist/blogs.hn.opml`);
     if (
       !opml.includes('text="https://untitled.example"') ||
-      opml.split("<outline ").length !== 4
+      opml.split("<outline ").length !== 5
     ) {
       throw new Error(
-        `expected the OPML to carry all 3 feeds, the untitled one by its URL, received ${opml}`,
+        `expected the OPML to carry all 4 feeds, the untitled one by its URL, received ${opml}`,
       );
     }
     const ai = await Deno.readTextFile(`${dir}/dist/c/ai.html`);
@@ -117,6 +124,9 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
     const zurich = await Deno.readTextFile(`${dir}/dist/city/zurich-ch.html`);
     if (page(zurich).blogs !== 2 || !html.includes('href="/city/zurich-ch"')) {
       throw new Error("expected the card to link dist/city/zurich-ch.html");
+    }
+    if (!html.includes('href="/city/wroclaw-pl"')) {
+      throw new Error("expected the card to link /city/wroclaw-pl");
     }
     if (!zurich.includes("<strong>Zurich, CH / Zürich, CH</strong>")) {
       throw new Error("expected the city page to name both spellings");
