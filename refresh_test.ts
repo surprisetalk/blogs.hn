@@ -1,4 +1,3 @@
-import { decodeHTMLStrict as decodeEntities } from "entities";
 import {
   Blog,
   canonUrl,
@@ -90,7 +89,11 @@ Deno.test("extractors on kitchen-sink homepage", () => {
     "about",
   );
   assertEquals(extractPage(own, "now"), "https://www.example.com/now", "now");
-  assertEquals(extractFeed(links, own), "https://example.com/atom.xml", "feed");
+  assertEquals(
+    extractFeed(links, own, BASE),
+    "https://example.com/atom.xml",
+    "feed",
+  );
   const posts = links.find((l) => l.href.pathname === "/posts");
   assertEquals(posts?.href.search, "?a=1&b=2", "entity-decoded href query");
   assert(
@@ -188,7 +191,7 @@ Deno.test("socials: ambiguity and decoys", () => {
     BASE,
   );
   assertEquals(
-    extractFeed(feedDecoy, []),
+    extractFeed(feedDecoy, [], BASE),
     undefined,
     "rel=alternate anchors ignored; only <link> counts",
   );
@@ -314,13 +317,13 @@ Deno.test("clean: junk and markup", () => {
   );
   assertEquals(clean("Julio Merino&rsquo;s blog"), "Julio Merino’s blog");
   assertEquals(clean("M&uuml;nchen &larr; blog"), "München ← blog");
-  assertEquals(decodeEntities("?a=1&copy=2"), "?a=1&copy=2", "a URL survives");
-  assertEquals(decodeEntities("&amp;lt;"), "&lt;", "no double decode (named)");
   assertEquals(
-    decodeEntities("&#38;lt;"),
-    "&lt;",
-    "no double decode (numeric)",
+    extractLinks('<a href="/p?a=1&copy=2">', BASE)[0].href.search,
+    "?a=1&copy=2",
+    "a URL survives",
   );
+  assertEquals(clean("&amp;lt;"), "&lt;", "no double decode (named)");
+  assertEquals(clean("&#38;lt;"), "&lt;", "no double decode (numeric)");
 });
 
 // Bear Blog (and similar) themes sometimes dump their own unrendered
@@ -455,21 +458,96 @@ Deno.test("normalize: drops what it cannot attribute to the blog", () => {
     },
     "boilerplate desc, off-site now, theme-author github, off-site story all dropped",
   );
-  const once = normalize({
-    hn: [{ ...hn("1"), url: "https://a.com/p" }],
+  assertEquals(
+    Object.keys(
+      normalize({ url: "https://a.com", hn: [], feed: "https://a.com" }),
+    ),
+    ["url"],
+    "empty hn and self-referential feed dropped",
+  );
+  assertEquals(
+    normalize({ url: "https://a.com", now: "https://www.a.com/now" }).now,
+    "https://www.a.com/now",
+    "www counts as the same host",
+  );
+  assertEquals(
+    normalize({
+      url: "https://x.medium.com",
+      about: "https://medium.com/about",
+    }).about,
+    undefined,
+    "platform about page is not the author's",
+  );
+  assertEquals(
+    normalize({
+      url: "https://a.com",
+      hn: [{ ...hn("1"), url: "https://blog.a.com/p" }],
+    }).hn?.length,
+    1,
+    "stories may live on a subdomain",
+  );
+  assertEquals(
+    normalize({
+      url: "https://a.com",
+      title: "Julia Evans",
+      desc: "julia evans",
+    }).desc,
+    undefined,
+    "desc echoing the title dropped",
+  );
+  assertEquals(
+    normalize({ url: "https://a.com", desc: "Julia Evans" }).desc,
+    "Julia Evans",
+    "desc kept when there is no title",
+  );
+  assertEquals(
+    normalize({
+      url: "https://gwern.net",
+      feed: "https://gwern.substack.com/feed",
+    }).feed,
+    "https://gwern.substack.com/feed",
+    "newsletter platform feed kept",
+  );
+  assertEquals(
+    normalize({
+      url: "https://a.com",
+      feed: "https://somebodyelse.dev/rss.xml",
+    }).feed,
+    undefined,
+    "unattributable feed dropped",
+  );
+  const hnTitle = normalize({
+    url: "https://example.com",
+    hn: [{ ...hn("1"), title: "a  b\n &lt;" }],
+  }).hn![0].title;
+  assertEquals(
+    hnTitle,
+    "a b &lt;",
+    "story titles collapsed; fetchHn already decoded them, so a second pass changes nothing",
+  );
+  assertEquals(
+    normalize({ url: "https://a.com", feed: "https://a.com/rss \n" }).feed,
+    "https://a.com/rss",
+    "links trimmed",
+  );
+});
+
+Deno.test("normalize: canonical key order and idempotence", () => {
+  const messy: Blog = {
+    hn: [hn("1")],
     x: "https://x.com/foo",
-    url: "https://a.com",
-    cadence: 0,
-    posts: 1,
-    feed: "https://a.com/rss",
+    url: "https://example.com",
     desc: "d",
     title: "t",
-  });
-  assertEquals(
-    Object.keys(once),
-    ["url", "title", "desc", "feed", "posts", "cadence", "x", "hn"],
-    "canonical order",
-  );
+  };
+  assertEquals(Object.keys(normalize(messy)), [
+    "url",
+    "title",
+    "desc",
+    "x",
+    "hn",
+  ], "fields sorted");
+  const once = normalize(messy);
   assertEquals(normalize(once), once, "normalize is a fixed point");
 });
 
@@ -914,9 +992,17 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
     requested.push(url);
     const res = new Response(
       url.includes("hn.algolia.com")
-        ? '{"hits":[]}'
-        : url === "https://new.example/"
-        ? '<html><link rel="alternate" type="application/rss+xml" href="/new.xml"></html>'
+        ? JSON.stringify({
+          hits: [{
+            created_at: "2024-01-01T00:00:00Z",
+            title: "&mu; &lt;input&gt; &amp;lt;",
+            url: "https://new.example/p",
+            points: 50,
+            objectID: "1",
+          }],
+        })
+        : url === "https://new.example/~a"
+        ? '<html><link rel="alternate" type="application/rss+xml" href="new.xml"></html>'
         : "<html><title>t</title></html>",
       {
         status: url.includes("/feed.xml") ? 404 : 200,
@@ -924,7 +1010,9 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
       },
     );
     // A constructed Response has no url, and fetchHtml checks it for redirects.
-    return Promise.resolve(Object.defineProperty(res, "url", { value: url }));
+    return Promise.resolve(Object.defineProperty(res, "url", {
+      value: url.endsWith("/~a") ? url + "/" : url,
+    }));
   };
   try {
     const c = {
@@ -946,7 +1034,7 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
     const bare: Blog = { url: "https://bare.example/" };
     await enrich(known, c, times);
     await enrich(bare, c, times);
-    const fresh: Blog = { url: "https://new.example/" };
+    const fresh: Blog = { url: "https://new.example/~a" };
     await enrich(fresh, c, times);
     assertEquals(
       [known.posts, known.cadence],
@@ -967,11 +1055,12 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
       [
         fresh.feed,
         fresh.posts,
-        requested.includes("https://new.example/new.xml"),
+        requested.includes("https://new.example/~a/new.xml"),
       ],
-      ["https://new.example/new.xml", undefined, false],
+      ["https://new.example/~a/new.xml", undefined, false],
       "a feed found on the page waits for the store",
     );
+    assertEquals(fresh.hn?.[0].title, "μ <input> &lt;", "decoded once");
     assertEquals([c.pageOk, c.feedOk, c.feedUnseen], [3, 1, 0]);
     await enrich(
       { url: "https://c.example/", feed: "https://c.example/rss" },
@@ -1003,6 +1092,8 @@ Deno.test("discoverFeed: a /~user blog probes its own folder, never the shared r
           "https://h.example/~bob/b/index.html",
           "https://h.example/~bob/b/feed.xml",
         ],
+        ["https://h.example/~bob.html", "https://h.example/~bob.html/feed.xml"],
+        ["https://h.example/u/%7Ebob", "https://h.example/u/%7Ebob/feed.xml"],
         ["https://h.example/blog", "https://h.example/feed.xml"],
       ]
     ) {
@@ -1015,6 +1106,40 @@ Deno.test("discoverFeed: a /~user blog probes its own folder, never the shared r
         base,
       );
     }
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+Deno.test("extractFeed: a feed that normalize would drop never hides one it keeps", () => {
+  const html =
+    '<link rel="alternate" type="application/rss+xml" href="https://rss.cdn.example.net/a.xml"><a href="/feed.xml">RSS</a>';
+  const links = extractLinks(html, BASE);
+  assertEquals(
+    extractFeed(links, links.filter((l) => l.href.origin + "/" === BASE), BASE),
+    BASE + "feed.xml",
+  );
+  assertEquals(extractFeed(links.slice(0, 1), [], BASE), undefined);
+});
+
+Deno.test("discoverFeed: a body over the limit is refused without a content-length", async () => {
+  const real = globalThis.fetch;
+  let pad = 0;
+  globalThis.fetch = (input) =>
+    Promise.resolve(
+      String(input).endsWith("/feed.xml")
+        ? new Response(
+          new Blob([
+            "<item><pubDate>Sat, 01 Aug 2026 10:00:00 GMT</pubDate></item>",
+            new Uint8Array(pad),
+          ]).stream(),
+        )
+        : new Response("", { status: 404 }),
+    );
+  try {
+    assertEquals((await discoverFeed(BASE))?.stats.posts, 1);
+    pad = 16 * 1024 * 1024;
+    assertEquals(await discoverFeed(BASE), undefined);
   } finally {
     globalThis.fetch = real;
   }

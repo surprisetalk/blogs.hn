@@ -403,13 +403,13 @@ const mulberry32 = (seed: number) => () => {
 };
 
 // Spherical k-means with k-means++ seeds: points and centroids are unit vectors, and similarity is the dot product.
-export const kmeans = (points: Float32Array[], k: number, seed = 1) => {
+export const kmeans = (points: Float32Array[], k: number) => {
   if (points.length < k) {
     throw new Error(
       `kmeans: expected at least ${k} points, received ${points.length}. Fix: check that vectors.tsv holds the posts.`,
     );
   }
-  const rand = mulberry32(seed);
+  const rand = mulberry32(1);
   const centroids = [points[Math.floor(rand() * points.length)]];
   const far = new Float64Array(points.length).fill(Infinity);
   while (centroids.length < k) {

@@ -13,7 +13,7 @@ import { compressors } from "hyparquet-compressors";
 const CONCURRENCY = 8;
 const TIMEOUT = 10_000;
 const MAX_HTML = 512 * 1024;
-const MAX_FEED = 16 * 1024 * 1024;
+const MAX_BODY = 16 * 1024 * 1024;
 const STORE_TIMEOUT = 60_000;
 const STORE_DEADLINE = 600_000;
 const MAX_PARTS = 1000; // shelob's appending fold alarms at 1,000 parts
@@ -150,14 +150,20 @@ export const extractDesc = (html: string): string | undefined =>
 const FEED_PATH =
   /(\/index\.xml|\/rss\.xml|\/feed\.xml|\/atom\.xml|\/rss|\/feed|\.atom)$/;
 
-export const extractFeed = (all: Link[], own: Link[]): string | undefined => {
+export const extractFeed = (
+  all: Link[],
+  own: Link[],
+  blogUrl: string,
+): string | undefined => {
+  const ok = (l: Link) => feedOk(l.href.href, blogUrl);
   const alt = all.find(
     (l) =>
-      l.tag === "link" &&
+      ok(l) && l.tag === "link" &&
       l.rel.split(/\s+/).includes("alternate") &&
       /application\/(rss|atom)\+xml/.test(l.type),
   );
-  return (alt ?? own.find((l) => FEED_PATH.test(l.href.pathname)))?.href.href;
+  return (alt ?? own.find((l) => ok(l) && FEED_PATH.test(l.href.pathname)))
+    ?.href.href;
 };
 
 export const extractPage = (own: Link[], name: string): string | undefined =>
@@ -304,6 +310,13 @@ const FEED_HOSTS =
 const isFeedHost = (host: string): boolean =>
   FEED_HOSTS.some((f) => host === f || host.endsWith("." + f));
 
+const feedOk = (feed: string, blogUrl: string): boolean => {
+  const u = URL.parse(feed);
+  return !!u && canonUrl(feed) !== canonUrl(blogUrl) &&
+    (sameSite(u.hostname, new URL(blogUrl).hostname) ||
+      isFeedHost(stripWww(u.hostname)));
+};
+
 const KEYS = [
   "url",
   "title",
@@ -340,16 +353,10 @@ const canonSocial = (
   raw: string,
   selfHost: string,
 ): string | undefined => {
-  try {
-    return extractSocials([{
-      tag: "a",
-      href: new URL(raw),
-      rel: "me",
-      type: "",
-    }], selfHost)[net];
-  } catch {
-    return undefined;
-  }
+  const href = URL.parse(raw);
+  return href
+    ? extractSocials([{ tag: "a", href, rel: "me", type: "" }], selfHost)[net]
+    : undefined;
 };
 
 // The single gate every blog passes before it is written. Refresh fills
@@ -369,11 +376,6 @@ export const normalize = (blog: Blog): Blog => {
     const u = URL.parse(raw);
     return !!u && stripWww(u.hostname) === host;
   };
-  const feedOk = (raw: string): boolean => {
-    const u = URL.parse(raw);
-    return !!u && canonUrl(raw) !== url &&
-      (sameSite(u.hostname, host) || isFeedHost(stripWww(u.hostname)));
-  };
   for (const key of KEYS) {
     if (key === "url") continue;
     if (key === "hn") {
@@ -381,7 +383,7 @@ export const normalize = (blog: Blog): Blog => {
         .filter((h) => onSite(h.url))
         .map((h) => ({
           ...h,
-          title: decodeEntities(h.title).replace(/\s+/g, " ").trim(),
+          title: h.title.replace(/\s+/g, " ").trim(),
         }));
       if (hn.length) out.hn = hn;
       continue;
@@ -416,14 +418,14 @@ export const normalize = (blog: Blog): Blog => {
       if (typeof v === "string" && CITY.test(v)) out.city = v;
       continue;
     }
-    const raw = blog[key];
-    if (typeof raw !== "string") continue;
+    const raw = blog[key]?.trim();
+    if (!raw) continue;
     const val = key === "title" || key === "desc" || key === "keywords"
       ? clean(raw)
       : key === "about" || key === "now"
       ? (sameHost(raw) ? raw : undefined)
       : key === "feed"
-      ? (feedOk(raw) ? raw : undefined)
+      ? (feedOk(raw, url) ? raw : undefined)
       : canonSocial(key, raw, host);
     if (!val) continue;
     // KEYS puts title first, so out.title is settled by now. A desc that only
@@ -436,12 +438,34 @@ export const normalize = (blog: Blog): Blog => {
   return out;
 };
 
-const fetchHtml = async (url: string): Promise<string> => {
+// Counts decoded bytes, because content-length is the gzip size or absent.
+const readBody = (res: Response): Promise<string> => {
+  let n = 0;
+  const capped = res.body?.pipeThrough(
+    new TransformStream<Uint8Array<ArrayBuffer>, Uint8Array<ArrayBuffer>>({
+      transform(chunk, out) {
+        n += chunk.length;
+        if (n > MAX_BODY) {
+          throw new Error(
+            `body: expected at most ${MAX_BODY} bytes, received ${n} and more`,
+          );
+        }
+        out.enqueue(chunk);
+      },
+    }),
+  );
+  return new Response(capped).text();
+};
+
+// base is the address after redirects: https://h/~bob serves relative links under https://h/~bob/.
+const fetchHtml = async (
+  url: string,
+): Promise<{ html: string; base: string }> => {
   const res = await fetch(url, {
     headers: { "user-agent": UA, accept: "text/html" },
     signal: AbortSignal.timeout(TIMEOUT),
   });
-  const body = await res.text();
+  const body = await readBody(res);
   if (!res.ok) throw new Error(`http ${res.status}`);
   const type = res.headers.get("content-type") ?? "";
   if (type && !/text\/html|application\/xhtml/.test(type)) {
@@ -451,7 +475,7 @@ const fetchHtml = async (url: string): Promise<string> => {
     throw new Error(`redirected to ${res.url}`);
   }
   if (body.includes("�")) throw new Error("mojibake");
-  return body.slice(0, MAX_HTML);
+  return { html: body.slice(0, MAX_HTML), base: res.url };
 };
 
 // Entry dates only. A channel-level <lastBuildDate> ticks every time the
@@ -513,12 +537,7 @@ const fetchFeed = async (
   });
   // Never truncate a feed. Plenty of them list oldest entries first, so a
   // prefix of a big archive dates a live blog to whenever it started.
-  const len = Number(res.headers.get("content-length") ?? 0);
-  if (len > MAX_FEED) {
-    await res.body?.cancel();
-    throw new Error(`feed is ${len} bytes, over the ${MAX_FEED} limit`);
-  }
-  const body = await res.text();
+  const body = await readBody(res);
   if (!res.ok) throw new Error(`http ${res.status}`);
   return feedStats(body);
 };
@@ -796,8 +815,9 @@ export const discoverFeed = async (
 ): Promise<{ feed: string; stats: FeedStats } | undefined> => {
   // The root of a /~user host belongs to somebody else, so probe the user's folder.
   const path = new URL(base).pathname;
-  const dir = path.startsWith("/~")
-    ? path.replace(/[^/]*\.html?$/, "").replace(/\/?$/, "/")
+  const dir = /\/(~|%7E)/i.test(path)
+    ? path.replace(/(\/(?:~|%7E)[^/]*\/.*?)[^/]*\.\w+$/i, "$1")
+      .replace(/\/?$/, "/")
     : "/";
   for (const p of FEED_PROBES) {
     const url = new URL(dir + p, base).href;
@@ -850,7 +870,8 @@ const fetchHn = async (blogUrl: string): Promise<Hn[]> => {
     }
     hits.push({
       created_at: hit.created_at,
-      title: hit.title.trim(),
+      // Decode here, once. In normalize, a doubly escaped title would change on every pass and fail CI.
+      title: decodeEntities(hit.title).trim(),
       url: hit.url,
       points: hit.points ?? 0,
       comments: hit.num_comments ?? 0,
@@ -903,9 +924,9 @@ export const enrich = async (
   times?: Map<string, number[]>,
 ): Promise<void> => {
   const known = !!blog.feed;
-  let html: string | undefined;
+  let page: { html: string; base: string } | undefined;
   try {
-    html = await fetchHtml(blog.url);
+    page = await fetchHtml(blog.url);
     c.pageOk++;
   } catch (err) {
     c.pageFail++;
@@ -913,8 +934,9 @@ export const enrich = async (
   }
   const host = stripWww(new URL(blog.url).hostname);
   c.filled += fillMissing(blog, { github: githubFromUrl(blog.url) });
-  if (html !== undefined) {
-    const links = extractLinks(html, blog.url);
+  if (page) {
+    const { html, base } = page;
+    const links = extractLinks(html, base);
     const own = links.filter((l) => stripWww(l.href.hostname) === host);
     c.filled += fillMissing(blog, {
       title: extractTitle(html),
@@ -922,16 +944,16 @@ export const enrich = async (
       keywords: clean(extractMeta(html, "keywords")),
       about: extractPage(own, "about"),
       now: extractPage(own, "now"),
-      feed: extractFeed(links, own),
+      feed: extractFeed(links, own, blog.url),
       ...extractSocials(links, host, html),
     });
   }
   // People often keep social links on /about instead of the homepage.
   if (!(blog.github || blog.bluesky || blog.x || blog.mastodon) && blog.about) {
     try {
-      const aboutHtml = await fetchHtml(blog.about);
+      const { html, base } = await fetchHtml(blog.about);
       c.filled += fillMissing(blog, {
-        ...extractSocials(extractLinks(aboutHtml, blog.about), host, aboutHtml),
+        ...extractSocials(extractLinks(html, base), host, html),
       });
     } catch (err) {
       console.error(`${blog.about}: ${msg(err)}`);
@@ -997,7 +1019,7 @@ if (import.meta.main) {
   for (const a of urls) {
     if (!/^https?:\/\//.test(a) || !URL.canParse(a)) {
       throw new Error(
-        `refresh.ts: expected no arguments, --fmt alone, or blog URLs that start with https://, received ${
+        `refresh.ts: expected no arguments, --fmt alone, or blog URLs that start with http:// or https://, received ${
           JSON.stringify(a)
         } in the arguments. Fix: correct or remove it.`,
       );
