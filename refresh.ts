@@ -418,8 +418,16 @@ export const normalize = (blog: Blog): Blog => {
       if (typeof v === "string" && CITY.test(v)) out.city = v;
       continue;
     }
-    const raw = blog[key]?.trim();
-    if (!raw) continue;
+    const v: unknown = blog[key];
+    if (v === undefined) continue;
+    if (typeof v !== "string") {
+      throw new Error(
+        `${blog.url}: expected ${key} as a string, received ${
+          JSON.stringify(v)
+        }. Fix: correct or remove it in blogs.json.`,
+      );
+    }
+    const raw = v.trim();
     const val = key === "title" || key === "desc" || key === "keywords"
       ? clean(raw)
       : key === "about" || key === "now"
@@ -1023,9 +1031,9 @@ if (import.meta.main) {
   const fmt = Deno.args.length === 1 && Deno.args[0] === "--fmt";
   const urls = fmt ? [] : Deno.args;
   for (const a of urls) {
-    if (!/^https?:\/\//.test(a) || !URL.canParse(a)) {
+    if (!a.startsWith("https://") || !URL.canParse(a)) {
       throw new Error(
-        `refresh.ts: expected no arguments, --fmt alone, or blog URLs that start with http:// or https://, received ${
+        `refresh.ts: expected no arguments, --fmt alone, or blog URLs that start with https://, received ${
           JSON.stringify(a)
         } in the arguments. Fix: correct or remove it.`,
       );

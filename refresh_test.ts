@@ -532,6 +532,15 @@ Deno.test("normalize: drops what it cannot attribute to the blog", () => {
   );
 });
 
+Deno.test("normalize: a link that is not a string names its blog", async () => {
+  await failsWith(
+    Promise.try(() => normalize({ url: "https://a.com", feed: 5 } as never)),
+    "https://a.com",
+    "feed as a string",
+    "received 5",
+  );
+});
+
 Deno.test("normalize: canonical key order and idempotence", () => {
   const messy: Blog = {
     hn: [hn("1")],
@@ -1158,7 +1167,9 @@ Deno.test("discoverFeed: a body over the limit is refused without a content-leng
 
 Deno.test("refresh.ts: a mistyped flag or a URL without a scheme stops before any work", async () => {
   for (
-    const args of [["--fnt"], ["--fmt", "https://a.example"], ["a.example"]]
+    const args of [["--fnt"], ["--fmt", "https://a.example"], ["a.example"], [
+      "http://a.example",
+    ]]
   ) {
     const { code, stderr } = await new Deno.Command("deno", {
       args: ["run", "--no-prompt", "--cached-only", "refresh.ts", ...args],
