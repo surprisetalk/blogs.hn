@@ -1,4 +1,5 @@
-// deno task topics: tag every blog in blogs.json with 1 to 3 topics from topics.json, from its post titles.
+// deno task topics: tag every blog in blogs.json with 1 to 3 topics from topics.json,
+// from its posts (title and body) and its desc, keywords, and HN titles.
 // Without topics.json, it first fits the topics and names them with Gemma. Review the names, then commit topics.json.
 // Delete topics.json to fit again. Only a deliberate run changes tags; refresh.ts keeps them as they are.
 
@@ -8,6 +9,7 @@ import { compressors } from "hyparquet-compressors";
 import {
   type Blog,
   feedItemPart,
+  msg,
   normalize,
   publishedAt,
   readFeedItem,
@@ -44,8 +46,6 @@ const NAMING_TITLES = 20;
 const EXAMPLES = 8;
 const VECTORS = "vectors.tsv";
 const TOPICS_FILE = "topics.json";
-
-const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 // llama-server answers HTTP 400 to a lone surrogate, so repair scraped text and cut by code point.
 const clip = (s: string) =>
@@ -252,7 +252,6 @@ export const loadVectors = async (
     carry = parts.pop()!;
     for (const p of parts) take(p);
   }
-  if (carry) take(carry);
   return out;
 };
 
@@ -370,8 +369,7 @@ export const embedMissing = async (
   path = VECTORS,
   endpoint = EMBED,
 ): Promise<number> => {
-  const missing = [...new Map(posts.map((p) => [postKey(p), p])).values()]
-    .filter((p) => !cache.has(postKey(p)));
+  const missing = posts.filter((p) => !cache.has(postKey(p)));
   let done = 0;
   for (const [part, inPart] of Map.groupBy(missing, (p) => p.part)) {
     for await (const texts of postTexts(store, part, inPart)) {
@@ -471,10 +469,10 @@ type Topic = {
 
 // Topic names become tags and file names under dist/c/, so each is a unique slug, short enough for the tag strip.
 const MAX_TAG = 20;
-export const loadTopics = (json: string, source = TOPICS_FILE) => {
+export const loadTopics = (json: string) => {
   const fail = (what: string) => {
     throw new Error(
-      `${source}: expected an array of {name, posts, examples, centroid} with unique lowercase-hyphen names of at most ${MAX_TAG} characters and ${DIM}-number centroids, received ${what}. Fix: edit ${source}, or delete it to fit again.`,
+      `${TOPICS_FILE}: expected an array of {name, posts, examples, centroid} with unique lowercase-hyphen names of at most ${MAX_TAG} characters and ${DIM}-number centroids, received ${what}. Fix: edit ${TOPICS_FILE}, or delete it to fit again.`,
     );
   };
   let topics: unknown;
@@ -547,15 +545,12 @@ if (import.meta.main) {
     topicsJson = await Deno.readTextFile(TOPICS_FILE);
   } catch (err) {
     if (!(err instanceof Deno.errors.NotFound)) throw err;
-    const keys = [...new Set(all.map(postKey))];
-    const vs = keys.map((k) => cache.get(k)!);
+    const vs = all.map((p) => cache.get(postKey(p))!);
     const { centroids, assign } = kmeans(vs, TOPICS);
     const topics: Topic[] = [];
     for (const [c, centroid] of centroids.entries()) {
-      const members = keys.flatMap((k, i) =>
-        assign[i] === c
-          ? [{ title: k.split("\t")[1], sim: dot(vs[i], centroid) }]
-          : []
+      const members = all.flatMap(({ title }, i) =>
+        assign[i] === c ? [{ title, sim: dot(vs[i], centroid) }] : []
       ).sort((a, b) => b.sim - a.sim);
       const near = [...new Set(members.map((m) => m.title))];
       // Gemma names a topic from the titles nearest its centroid.
