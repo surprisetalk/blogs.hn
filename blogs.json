@@ -229876,6 +229876,15 @@
     ]
   },
   {
+    "url": "https://ast.rocks",
+    "title": "the digital lair",
+    "desc": "Dmitry Sinev writes about software engineering, AI coding tools, infrastructure, science fiction and travel.",
+    "feed": "https://ast.rocks/rss.xml",
+    "active_at": "2026-12-12T00:00:00Z",
+    "posts": 113,
+    "cadence": 14
+  },
+  {
     "url": "https://asteroidhopkins.bearblog.dev",
     "title": "Dispatches from Asteroid Hopkins",
     "desc": "I need to practice english, so here is my attempt to return to the fluidity and expressiveness i once could rely on. I'm trying to write every day, pos...",
