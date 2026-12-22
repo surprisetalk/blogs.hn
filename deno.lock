@@ -13,6 +13,7 @@
     "jsr:@std/path@^1.1.1": "1.1.6",
     "jsr:@std/streams@^1.0.10": "1.2.0",
     "npm:aws4fetch@1.0.20": "1.0.20",
+    "npm:entities@6.0.1": "6.0.1",
     "npm:htmlparser2@10.0.0": "10.0.0",
     "npm:hyparquet-compressors@1.1.2": "1.1.2",
     "npm:hyparquet@1.31.4": "1.31.4"
@@ -130,6 +131,7 @@
   "workspace": {
     "dependencies": [
       "npm:aws4fetch@1.0.20",
+      "npm:entities@6.0.1",
       "npm:htmlparser2@10.0.0",
       "npm:hyparquet-compressors@1.1.2",
       "npm:hyparquet@1.31.4"

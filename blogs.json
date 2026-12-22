@@ -28865,7 +28865,7 @@
       },
       {
         "created_at": "2021-08-07T10:04:47Z",
-        "title": "echo 'I wrote a Bash book' &gt;&gt; /dev/world",
+        "title": "echo 'I wrote a Bash book' >> /dev/world",
         "url": "https://paperless.blog/newline-guide-to-bash-scripting",
         "points": 60,
         "comments": 30,
@@ -79994,7 +79994,7 @@
       },
       {
         "created_at": "2019-06-13T11:12:18Z",
-        "title": "Introducing a new HTML element – welcome &lt;clippy&gt;",
+        "title": "Introducing a new HTML element – welcome <clippy>",
         "url": "https://shkspr.mobi/blog/2019/06/introducing-the-new-html-element-welcome/",
         "points": 474,
         "comments": 227,
@@ -98505,7 +98505,7 @@
       },
       {
         "created_at": "2021-11-26T16:17:29Z",
-        "title": "On yak shaving and &lt;md-block&gt;, a new HTML element for Markdown",
+        "title": "On yak shaving and <md-block>, a new HTML element for Markdown",
         "url": "https://lea.verou.me/2021/11/on-yak-shaving-and-md-block-an-html-element-for-markdown/",
         "points": 121,
         "comments": 60,
@@ -107120,7 +107120,7 @@
       },
       {
         "created_at": "2019-12-16T17:43:14Z",
-        "title": "#include &lt;/etc/shadow&gt;",
+        "title": "#include </etc/shadow>",
         "url": "https://blog.hboeck.de/archives/898-include-etcshadow.html",
         "points": 16,
         "comments": 1,
@@ -108852,7 +108852,7 @@
       },
       {
         "created_at": "2016-12-26T16:00:56Z",
-        "title": "&mu;WWVB: A Tiny WWVB Station",
+        "title": "μWWVB: A Tiny WWVB Station",
         "url": "http://www.anishathalye.com/2016/12/26/micro-wwvb/",
         "points": 250,
         "comments": 49,
@@ -129240,7 +129240,7 @@
       },
       {
         "created_at": "2021-03-03T02:04:18Z",
-        "title": "&quot;This destroyes the RSA cryptosystem&quot;",
+        "title": "\"This destroyes the RSA cryptosystem\"",
         "url": "https://www.cryptologie.net/article/515/this-destroyes-the-rsa-cryptosystem/",
         "points": 20,
         "comments": 10,
@@ -147135,7 +147135,7 @@
     "hn": [
       {
         "created_at": "2015-10-22T18:05:06Z",
-        "title": "A story about &lt;input&gt;",
+        "title": "A story about <input>",
         "url": "http://meowni.ca/posts/a-story-about-input/",
         "points": 693,
         "comments": 181,
@@ -199425,7 +199425,7 @@
   },
   {
     "url": "https://enchantedprose.com",
-    "title": "Enchanted Prose &larr; A blog for beautiful fiction, memoirs, inspiration.",
+    "title": "Enchanted Prose ← A blog for beautiful fiction, memoirs, inspiration.",
     "desc": "A blog for beautiful fiction, memoirs, inspiration.",
     "tags": [
       "books",
@@ -218973,7 +218973,7 @@
       },
       {
         "created_at": "2013-05-06T16:01:25Z",
-        "title": "In defense of &lt;canvas&gt;",
+        "title": "In defense of <canvas>",
         "url": "http://www.holovaty.com/writing/in-defense-of-canvas/",
         "points": 294,
         "comments": 61,
@@ -232262,7 +232262,7 @@
   {
     "url": "https://bielinski.de",
     "title": "Home | chez @heibie",
-    "desc": "Ein privates Blog &uuml;ber M&uuml;nchen, Mobilit&auml;tswende und DiesDasDinge",
+    "desc": "Ein privates Blog über München, Mobilitätswende und DiesDasDinge",
     "tags": [
       "german"
     ],
@@ -237088,7 +237088,7 @@
       },
       {
         "created_at": "2021-12-13T17:01:48Z",
-        "title": "T* makes for a poor optional&lt;T&&gt;",
+        "title": "T* makes for a poor optional<T&>",
         "url": "https://brevzin.github.io/c++/2021/12/13/optional-ref-ptr/",
         "points": 87,
         "comments": 67,
@@ -245749,7 +245749,7 @@
       },
       {
         "created_at": "2016-09-03T11:34:59Z",
-        "title": "Reclaiming the web in &lt; 100 lines of code",
+        "title": "Reclaiming the web in < 100 lines of code",
         "url": "http://blog.dwyer.co.za/2016/09/reclaiming-web-in-100-lines-of-code.html",
         "points": 16,
         "comments": 0,
@@ -247293,7 +247293,7 @@
   },
   {
     "url": "https://everythingisbetterthandoomscrolling.de",
-    "title": "Everything is better than doomscrolling - Ein Journal &uuml;ber Dinge",
+    "title": "Everything is better than doomscrolling - Ein Journal über Dinge",
     "desc": "Ein Journal über Dinge",
     "tags": [
       "german"
@@ -252235,7 +252235,7 @@
   {
     "url": "https://hnz.io",
     "title": "Blog von Florian Heinz – hnz.io",
-    "desc": "Texte, Kritiken, Fotos: ein Blog von Florian Heinz &uuml;ber Kultur, Medien, Technik, Filme und das ganz normale Chaos dazwischen. Made in G&ouml;ttingen.",
+    "desc": "Texte, Kritiken, Fotos: ein Blog von Florian Heinz über Kultur, Medien, Technik, Filme und das ganz normale Chaos dazwischen. Made in Göttingen.",
     "tags": [
       "german"
     ],
@@ -257440,7 +257440,7 @@
   {
     "url": "https://knuspermagier.de",
     "title": "knuspermagier.de",
-    "desc": "Der Blog von Philipp Waldhauer &uuml;ber Tech, Pers&ouml;nliches und Schrauben.",
+    "desc": "Der Blog von Philipp Waldhauer über Tech, Persönliches und Schrauben.",
     "tags": [
       "german"
     ],
@@ -265454,7 +265454,6 @@
   },
   {
     "url": "https://noquiche.fyi",
-    "title": "&lrm;",
     "tags": [
       "hacking",
       "ai",
@@ -268467,7 +268466,7 @@
   {
     "url": "https://pftnhr.xyz",
     "title": "pftnhr.xyz",
-    "desc": "Das pers&ouml;nliche Blog vom Pfotenhauer mit Gedanken, Musikempfehlungen und technischen Projekten. Die Themen umfassen Schallplatten und Musikkassetten (inkl. entsprechenden Abspielger&auml;ten), Softwareentwicklung und gesellschaftliche Beobachtungen.",
+    "desc": "Das persönliche Blog vom Pfotenhauer mit Gedanken, Musikempfehlungen und technischen Projekten. Die Themen umfassen Schallplatten und Musikkassetten (inkl. entsprechenden Abspielgeräten), Softwareentwicklung und gesellschaftliche Beobachtungen.",
     "tags": [
       "german"
     ],
@@ -271968,7 +271967,7 @@
   },
   {
     "url": "https://russecke.net",
-    "title": "Ru&szlig;ecke",
+    "title": "Rußecke",
     "desc": "Electronics, computer hardware and software, general aviation, automotive, and related sundry.",
     "tags": [
       "hardware"
@@ -273351,7 +273350,7 @@
   },
   {
     "url": "https://scottsmitelli.com/articles",
-    "title": "Articles &sect; Scott Smitelli",
+    "title": "Articles § Scott Smitelli",
     "desc": "Long-form content about whatever topic happens to be on my mind at any given time.",
     "tags": [
       "hacking"
@@ -282320,8 +282319,8 @@
   },
   {
     "url": "https://wirres.net",
-    "title": "wirres.net — fachblog f&uuml;r irrelevanz",
-    "desc": "wirres.net wird seit 2002 von felix schwenzel bef&uuml;llt.",
+    "title": "wirres.net — fachblog für irrelevanz",
+    "desc": "wirres.net wird seit 2002 von felix schwenzel befüllt.",
     "tags": [
       "german"
     ],

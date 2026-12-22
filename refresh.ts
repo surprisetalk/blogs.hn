@@ -5,6 +5,8 @@
 //   <url>...      print fresh entries for new blogs to stdout
 
 import { AwsClient } from "aws4fetch";
+// Strict: a bare "&copy" in a URL's query string stays as it is.
+import { decodeHTMLStrict as decodeEntities } from "entities";
 import { parquetReadObjects } from "hyparquet";
 import { compressors } from "hyparquet-compressors";
 
@@ -27,7 +29,7 @@ export type Hn = {
   id: string;
 };
 
-export const FILLABLE = [
+const FILLABLE = [
   "title",
   "desc",
   "keywords",
@@ -57,45 +59,6 @@ export type Blog =
   & {
     [K in (typeof FILLABLE)[number]]?: string;
   };
-
-const ENT: Record<string, string> = {
-  amp: "&",
-  lt: "<",
-  gt: ">",
-  quot: '"',
-  apos: "'",
-  nbsp: " ",
-  hellip: "…",
-  mdash: "—",
-  ndash: "–",
-  lsquo: "‘",
-  rsquo: "’",
-  ldquo: "“",
-  rdquo: "”",
-  laquo: "«",
-  raquo: "»",
-  middot: "·",
-  bull: "•",
-  deg: "°",
-  times: "×",
-  copy: "©",
-  reg: "®",
-  trade: "™",
-};
-
-export const decodeEntities = (s: string): string =>
-  s.replace(
-    new RegExp(
-      `&(?:#x([0-9a-f]+)|#(\\d+)|(${Object.keys(ENT).join("|")}));`,
-      "gi",
-    ),
-    (_, hex, dec, name) =>
-      name ? ENT[name.toLowerCase()] : cp(parseInt(hex ?? dec, hex ? 16 : 10)),
-  );
-
-const cp = (
-  n: number,
-): string => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "");
 
 // Bot-blocks, plus unedited theme/host boilerplate that describes the
 // generator instead of the blog.
@@ -135,7 +98,7 @@ export const clean = (s?: string): string | undefined => {
   return !t || JUNK.test(t) || !/[\p{L}\p{N}\p{So}]/u.test(t) ? undefined : t;
 };
 
-export type Link = { tag: string; href: URL; rel: string; type: string };
+type Link = { tag: string; href: URL; rel: string; type: string };
 
 const attr = (tag: string, name: string): string | undefined => {
   const m = tag.match(
@@ -230,7 +193,7 @@ const RELME_DENY = new Set(
     .split(" "),
 );
 
-export type Socials = {
+type Socials = {
   github?: string;
   bluesky?: string;
   x?: string;
@@ -395,26 +358,19 @@ export const normalize = (blog: Blog): Blog => {
   const url = canonUrl(blog.url);
   const host = stripWww(new URL(url).hostname);
   const out: Blog = { url };
-  const parse = (raw: string): URL | undefined => {
-    try {
-      return new URL(raw);
-    } catch {
-      return undefined;
-    }
-  };
   const onSite = (raw: string): boolean => {
-    const u = parse(raw);
+    const u = URL.parse(raw);
     return !!u && sameSite(u.hostname, host);
   };
   // extractPage only ever returns links whose host matches exactly, so
   // anything looser is stale. It is how medium.com/about ends up filed
   // under a dozen *.medium.com blogs.
   const sameHost = (raw: string): boolean => {
-    const u = parse(raw);
+    const u = URL.parse(raw);
     return !!u && stripWww(u.hostname) === host;
   };
   const feedOk = (raw: string): boolean => {
-    const u = parse(raw);
+    const u = URL.parse(raw);
     return !!u && canonUrl(raw) !== url &&
       (sameSite(u.hostname, host) || isFeedHost(stripWww(u.hostname)));
   };
@@ -423,7 +379,10 @@ export const normalize = (blog: Blog): Blog => {
     if (key === "hn") {
       const hn = (blog.hn ?? [])
         .filter((h) => onSite(h.url))
-        .map((h) => ({ ...h, title: h.title.replace(/\s+/g, " ").trim() }));
+        .map((h) => ({
+          ...h,
+          title: decodeEntities(h.title).replace(/\s+/g, " ").trim(),
+        }));
       if (hn.length) out.hn = hn;
       continue;
     }
@@ -477,7 +436,7 @@ export const normalize = (blog: Blog): Blog => {
   return out;
 };
 
-export const fetchHtml = async (url: string): Promise<string> => {
+const fetchHtml = async (url: string): Promise<string> => {
   const res = await fetch(url, {
     headers: { "user-agent": UA, accept: "text/html" },
     signal: AbortSignal.timeout(TIMEOUT),
@@ -503,15 +462,17 @@ const feedDates = (xml: string): number[] => {
     const m of xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1\s*>/gi)
   ) {
     const block = m[2];
-    const raw = block.match(/<(?:pubDate|published|dc:date)>([^<]+)</i)?.[1] ??
-      block.match(/<updated>([^<]+)</i)?.[1];
+    const raw = block.match(
+      /<(?:pubDate|published|dc:date)>\s*(?:<!\[CDATA\[)?([^<\]]+)/i,
+    )?.[1] ??
+      block.match(/<updated>\s*(?:<!\[CDATA\[)?([^<\]]+)/i)?.[1];
     const t = raw && Date.parse(raw.trim());
     if (t && !isNaN(t)) out.push(t);
   }
   return out;
 };
 
-export type FeedStats = { active_at: string; posts: number; cadence?: number };
+type FeedStats = { active_at: string; posts: number; cadence?: number };
 
 // REVIEW: posts counts every dated item shelob has seen (undated items are ignored), not the feed's current window (about 10-50 items). A weekly blog now reads in the hundreds after a few years. Alternative: count only items published in the last 365 days. It keeps the old scale but hides a blog's history.
 export const statsOf = (times: number[]): FeedStats | undefined => {
@@ -539,7 +500,7 @@ export const statsOf = (times: number[]): FeedStats | undefined => {
 export const feedStats = (xml: string): FeedStats | undefined =>
   statsOf(feedDates(xml));
 
-export const fetchFeed = async (
+const fetchFeed = async (
   url: string,
 ): Promise<FeedStats | undefined> => {
   const res = await fetch(url, {
@@ -821,25 +782,25 @@ export const loadFeedTimes = async (
 // Plenty of blogs serve a feed without advertising it in <head>. Probing the
 // conventional paths finds one for roughly two in five of them.
 const FEED_PROBES = [
-  "/feed.xml",
-  "/rss.xml",
-  "/atom.xml",
-  "/index.xml",
-  "/feed",
-  "/rss",
-  "/feeds/posts/default",
+  "feed.xml",
+  "rss.xml",
+  "atom.xml",
+  "index.xml",
+  "feed",
+  "rss",
+  "feeds/posts/default",
 ];
 
 export const discoverFeed = async (
   base: string,
 ): Promise<{ feed: string; stats: FeedStats } | undefined> => {
+  // The root of a /~user host belongs to somebody else, so probe the user's folder.
+  const path = new URL(base).pathname;
+  const dir = path.startsWith("/~")
+    ? path.replace(/[^/]*\.html?$/, "").replace(/\/?$/, "/")
+    : "/";
   for (const p of FEED_PROBES) {
-    let url: string;
-    try {
-      url = new URL(p, base).href;
-    } catch {
-      continue;
-    }
+    const url = new URL(dir + p, base).href;
     try {
       const stats = await fetchFeed(url);
       if (stats) return { feed: url, stats };
@@ -849,7 +810,7 @@ export const discoverFeed = async (
   }
 };
 
-export const fetchHn = async (blogUrl: string): Promise<Hn[]> => {
+const fetchHn = async (blogUrl: string): Promise<Hn[]> => {
   const res = await fetch(
     `https://hn.algolia.com/api/v1/search` +
       `?tags=story` +
@@ -1009,8 +970,7 @@ export const enrich = async (
     }
   }
   try {
-    const merged = mergeHn(blog.hn, await fetchHn(blog.url));
-    if (merged.length || "hn" in blog) blog.hn = merged;
+    blog.hn = mergeHn(blog.hn, await fetchHn(blog.url));
     c.hnOk++;
   } catch (err) {
     c.hnFail++;
@@ -1032,6 +992,17 @@ const pool = async <T>(
 };
 
 if (import.meta.main) {
+  const fmt = Deno.args.length === 1 && Deno.args[0] === "--fmt";
+  const urls = fmt ? [] : Deno.args;
+  for (const a of urls) {
+    if (!/^https?:\/\//.test(a) || !URL.canParse(a)) {
+      throw new Error(
+        `refresh.ts: expected no arguments, --fmt alone, or blog URLs that start with https://, received ${
+          JSON.stringify(a)
+        } in the arguments. Fix: correct or remove it.`,
+      );
+    }
+  }
   const c: Counters = {
     filled: 0,
     pageOk: 0,
@@ -1048,7 +1019,6 @@ if (import.meta.main) {
         `${c.feedOk} feeds ok, ${c.feedUnseen} feeds unseen, ` +
         `${c.hnOk} hn ok, ${c.hnFail} hn failed`,
     );
-  const urls = Deno.args.filter((a) => !a.startsWith("--"));
   if (urls.length) {
     const entries: Blog[] = [];
     for (const url of urls) {
@@ -1071,15 +1041,13 @@ if (import.meta.main) {
           `blogs.json[${i}]: missing url: ${JSON.stringify(b)?.slice(0, 100)}`,
         );
       }
-      try {
-        new URL(b.url);
-      } catch {
+      if (!URL.canParse(b.url)) {
         throw new Error(
           `blogs.json[${i}]: unparseable url: ${JSON.stringify(b.url)}`,
         );
       }
     });
-    const targets = Deno.args.includes("--fmt") ? [] : blogs;
+    const targets = fmt ? [] : blogs;
     const feeds = new Set(targets.flatMap((b) => (b.feed ? [b.feed] : [])));
     const times = targets.length
       ? await loadFeedTimes(storeFromEnv(), feeds)

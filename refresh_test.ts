@@ -1,10 +1,11 @@
 // deno test --allow-read=blogs.json,fixtures --allow-net=127.0.0.1 --allow-env=SHELOB_ACCOUNT_ID
+import { decodeHTMLStrict as decodeEntities } from "entities";
 import {
   Blog,
   canonUrl,
   CITY,
   clean,
-  decodeEntities,
+  discoverFeed,
   enrich,
   extractDesc,
   extractFeed,
@@ -313,6 +314,8 @@ Deno.test("clean: junk and markup", () => {
     "common entities decoded",
   );
   assertEquals(clean("Julio Merino&rsquo;s blog"), "Julio Merino’s blog");
+  assertEquals(clean("M&uuml;nchen &larr; blog"), "München ← blog");
+  assertEquals(decodeEntities("?a=1&copy=2"), "?a=1&copy=2", "a URL survives");
   assertEquals(decodeEntities("&amp;lt;"), "&lt;", "no double decode (named)");
   assertEquals(
     decodeEntities("&#38;lt;"),
@@ -513,9 +516,9 @@ Deno.test("normalize: drops what it cannot attribute to the blog", () => {
   );
   const hnTitle = normalize({
     url: "https://example.com",
-    hn: [{ ...hn("1"), title: "a  b\n c" }],
+    hn: [{ ...hn("1"), title: "a  b\n &mu; &lt;input&gt;" }],
   }).hn![0].title;
-  assertEquals(hnTitle, "a b c", "story titles collapsed");
+  assertEquals(hnTitle, "a b μ <input>", "story titles collapsed and decoded");
 });
 
 Deno.test("normalize: canonical key order and idempotence", () => {
@@ -576,6 +579,13 @@ Deno.test("feedStats: entry dates only, median cadence", () => {
     feedStats(`<item><pubDate>Sat, 01 Aug 2026 10:00:00 GMT</pubDate></item>`),
     { active_at: "2026-08-01T10:00:00Z", posts: 1 },
     "one post has no cadence",
+  );
+  assertEquals(
+    feedStats(
+      "<item><pubDate><![CDATA[Sat, 01 Aug 2026 10:00:00 GMT]]></pubDate></item><entry><updated> <![CDATA[2026-07-31T10:00:00Z]]></updated></entry>",
+    )?.posts,
+    2,
+    "CDATA dates count",
   );
   // Plenty of feeds list oldest first; the newest post must win regardless.
   const ascending = `<feed>
@@ -993,7 +1003,6 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
       hnFail: 0,
       feedOk: 0,
       feedUnseen: 0,
-      categorized: 0,
     };
     const day = 86_400_000, t0 = Date.now() - 10 * day;
     const times = new Map([[FEED_A, [t0, t0 + 2 * day, t0 + 4 * day]]]);
@@ -1033,6 +1042,52 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
     );
   } finally {
     globalThis.fetch = real;
+  }
+});
+
+Deno.test("discoverFeed: a /~user blog probes its own folder, never the shared root", async () => {
+  const requested: string[] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (input) => {
+    requested.push(String(input));
+    return Promise.resolve(new Response("", { status: 404 }));
+  };
+  try {
+    for (
+      const [base, first] of [
+        ["https://h.example/~bob", "https://h.example/~bob/feed.xml"],
+        [
+          "https://h.example/~bob/b/index.html",
+          "https://h.example/~bob/b/feed.xml",
+        ],
+        ["https://h.example/blog", "https://h.example/feed.xml"],
+      ]
+    ) {
+      requested.length = 0;
+      await discoverFeed(base);
+      assertEquals(requested[0], first);
+      assertEquals(
+        requested.every((u) => u.startsWith(first.replace("feed.xml", ""))),
+        true,
+        base,
+      );
+    }
+  } finally {
+    globalThis.fetch = real;
+  }
+});
+
+Deno.test("refresh.ts: a mistyped flag or a URL without a scheme stops before any work", async () => {
+  for (
+    const args of [["--fnt"], ["--fmt", "https://a.example"], ["a.example"]]
+  ) {
+    const { code, stderr } = await new Deno.Command("deno", {
+      args: ["run", "--no-prompt", "--cached-only", "refresh.ts", ...args],
+      cwd: import.meta.dirname,
+      stderr: "piped",
+    }).output();
+    const err = new TextDecoder().decode(stderr);
+    assert(code === 1 && err.includes("refresh.ts: expected"), err);
   }
 });
 
