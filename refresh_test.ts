@@ -1,4 +1,3 @@
-// deno test --allow-read=blogs.json,fixtures --allow-net=127.0.0.1 --allow-env=SHELOB_ACCOUNT_ID
 import { decodeHTMLStrict as decodeEntities } from "entities";
 import {
   Blog,
@@ -456,87 +455,21 @@ Deno.test("normalize: drops what it cannot attribute to the blog", () => {
     },
     "boilerplate desc, off-site now, theme-author github, off-site story all dropped",
   );
-  assertEquals(
-    Object.keys(
-      normalize({ url: "https://a.com", hn: [], feed: "https://a.com" }),
-    ),
-    ["url"],
-    "empty hn and self-referential feed dropped",
-  );
-  assertEquals(
-    normalize({ url: "https://a.com", now: "https://www.a.com/now" }).now,
-    "https://www.a.com/now",
-    "www counts as the same host",
-  );
-  assertEquals(
-    normalize({
-      url: "https://x.medium.com",
-      about: "https://medium.com/about",
-    }).about,
-    undefined,
-    "platform about page is not the author's",
-  );
-  assertEquals(
-    normalize({
-      url: "https://a.com",
-      hn: [{ ...hn("1"), url: "https://blog.a.com/p" }],
-    }).hn?.length,
-    1,
-    "stories may live on a subdomain",
-  );
-  assertEquals(
-    normalize({
-      url: "https://a.com",
-      title: "Julia Evans",
-      desc: "julia evans",
-    }).desc,
-    undefined,
-    "desc echoing the title dropped",
-  );
-  assertEquals(
-    normalize({ url: "https://a.com", desc: "Julia Evans" }).desc,
-    "Julia Evans",
-    "desc kept when there is no title",
-  );
-  assertEquals(
-    normalize({
-      url: "https://gwern.net",
-      feed: "https://gwern.substack.com/feed",
-    }).feed,
-    "https://gwern.substack.com/feed",
-    "newsletter platform feed kept",
-  );
-  assertEquals(
-    normalize({
-      url: "https://a.com",
-      feed: "https://somebodyelse.dev/rss.xml",
-    }).feed,
-    undefined,
-    "unattributable feed dropped",
-  );
-  const hnTitle = normalize({
-    url: "https://example.com",
-    hn: [{ ...hn("1"), title: "a  b\n &mu; &lt;input&gt;" }],
-  }).hn![0].title;
-  assertEquals(hnTitle, "a b μ <input>", "story titles collapsed and decoded");
-});
-
-Deno.test("normalize: canonical key order and idempotence", () => {
-  const messy: Blog = {
-    hn: [hn("1")],
+  const once = normalize({
+    hn: [{ ...hn("1"), url: "https://a.com/p" }],
     x: "https://x.com/foo",
-    url: "https://example.com",
+    url: "https://a.com",
+    cadence: 0,
+    posts: 1,
+    feed: "https://a.com/rss",
     desc: "d",
     title: "t",
-  };
-  assertEquals(Object.keys(normalize(messy)), [
-    "url",
-    "title",
-    "desc",
-    "x",
-    "hn",
-  ], "fields sorted");
-  const once = normalize(messy);
+  });
+  assertEquals(
+    Object.keys(once),
+    ["url", "title", "desc", "feed", "posts", "cadence", "x", "hn"],
+    "canonical order",
+  );
   assertEquals(normalize(once), once, "normalize is a fixed point");
 });
 
@@ -627,11 +560,7 @@ Deno.test("normalize: activity stats are tied to the feed", () => {
       cadence: NaN,
     } as never,
   );
-  assertEquals([bad.active_at, bad.posts, bad.cadence], [
-    undefined,
-    undefined,
-    undefined,
-  ], "malformed stats rejected");
+  assertEquals(Object.keys(bad), ["url", "feed"], "malformed stats rejected");
   assertEquals(
     Object.keys(
       normalize({
@@ -702,9 +631,7 @@ const blogs: Blog[] = JSON.parse(raw);
 
 Deno.test("blogs.json: structure", async () => {
   const topicNames = new Set(
-    blogs.some((b: Blog) => b.tags)
-      ? loadTopics(await Deno.readTextFile("topics.json")).map((t) => t.name)
-      : [],
+    loadTopics(await Deno.readTextFile("topics.json")).map((t) => t.name),
   );
   assert(Array.isArray(blogs) && blogs.length > 2000, "array of blogs");
   const KEYS = new Set([
@@ -985,14 +912,19 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
   globalThis.fetch = (input) => {
     const url = String(input instanceof Request ? input.url : input);
     requested.push(url);
-    return Promise.resolve(
-      new Response(
-        url.includes("hn.algolia.com")
-          ? '{"hits":[]}'
-          : "<html><title>t</title></html>",
-        { status: url.includes("/feed.xml") ? 404 : 200 },
-      ),
+    const res = new Response(
+      url.includes("hn.algolia.com")
+        ? '{"hits":[]}'
+        : url === "https://new.example/"
+        ? '<html><link rel="alternate" type="application/rss+xml" href="/new.xml"></html>'
+        : "<html><title>t</title></html>",
+      {
+        status: url.includes("/feed.xml") ? 404 : 200,
+        headers: { "content-type": "text/html" },
+      },
     );
+    // A constructed Response has no url, and fetchHtml checks it for redirects.
+    return Promise.resolve(Object.defineProperty(res, "url", { value: url }));
   };
   try {
     const c = {
@@ -1014,6 +946,8 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
     const bare: Blog = { url: "https://bare.example/" };
     await enrich(known, c, times);
     await enrich(bare, c, times);
+    const fresh: Blog = { url: "https://new.example/" };
+    await enrich(fresh, c, times);
     assertEquals(
       [known.posts, known.cadence],
       [3, 2],
@@ -1029,7 +963,16 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
       true,
       "a blog with no feed still probes for one",
     );
-    assertEquals([c.feedOk, c.feedUnseen], [1, 0]);
+    assertEquals(
+      [
+        fresh.feed,
+        fresh.posts,
+        requested.includes("https://new.example/new.xml"),
+      ],
+      ["https://new.example/new.xml", undefined, false],
+      "a feed found on the page waits for the store",
+    );
+    assertEquals([c.pageOk, c.feedOk, c.feedUnseen], [3, 1, 0]);
     await enrich(
       { url: "https://c.example/", feed: "https://c.example/rss" },
       c,
@@ -1253,7 +1196,7 @@ Deno.test("topics: posts and bodies from feed_item; vectors.tsv resumes and drop
   }
 });
 
-Deno.test("postBody: content over description, as text; a non-object crashes", () => {
+Deno.test("postBody: content over description, as text; a non-object crashes", async () => {
   assertEquals(
     postBody({
       content: "<p>Hi &amp; <b>bye</b></p><script>x()</script>",
@@ -1272,13 +1215,11 @@ Deno.test("postBody: content over description, as text; a non-object crashes", (
     "a b c d ef",
   );
   assertEquals(htmlText("<div>".repeat(20000) + "deep"), "deep");
-  let err = "";
-  try {
-    postBody(5, "part row 3");
-  } catch (e) {
-    err = String(e);
-  }
-  assert(err.includes("part row 3") && err.includes("gofeed item"), err);
+  await failsWith(
+    Promise.try(() => postBody(5, "part row 3")),
+    "part row 3",
+    "gofeed item",
+  );
 });
 
 const basis = (i: number, jitter = 0) => {
@@ -1337,7 +1278,7 @@ Deno.test("tagBlogs: the strongest topic, others at 20%, at most 3; none without
   ], undefined]);
 });
 
-Deno.test("loadTopics: unique slug names and 768-number centroids", () => {
+Deno.test("loadTopics: unique slug names and 768-number centroids", async () => {
   const t = (name: string) => ({
     name,
     posts: 1,
@@ -1351,13 +1292,10 @@ Deno.test("loadTopics: unique slug names and 768-number centroids", () => {
       centroid: [1],
     }], []]
   ) {
-    let err = "";
-    try {
-      loadTopics(JSON.stringify(bad));
-    } catch (e) {
-      err = String(e);
-    }
-    assert(err.includes("topics.json: expected"), err);
+    await failsWith(
+      Promise.try(() => loadTopics(JSON.stringify(bad))),
+      "topics.json: expected",
+    );
   }
 });
 

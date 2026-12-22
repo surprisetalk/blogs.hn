@@ -1,4 +1,4 @@
-import { ageS, FEED_SKEW_S, page, SKEW_S } from "./status.ts";
+import { ageS, page, refreshAgeS, SKEW_S } from "./status.ts";
 import { statsOf } from "./refresh.ts";
 
 // Runs the real status command with no network permission, so the pre-commit hook stays offline. The four network
@@ -96,7 +96,7 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
       throw new Error("expected the card to link /c/ai");
     }
     if (!html.includes('<nav class="small"><a href="/c/ai">ai</a></nav>')) {
-      throw new Error("expected the strip to link /c/ai with its count");
+      throw new Error("expected the strip to link /c/ai");
     }
     const ai = await Deno.readTextFile(`${dir}/dist/c/ai.html`);
     if (page(ai).blogs !== 1 || !ai.includes("<strong>ai</strong>")) {
@@ -118,5 +118,5 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
 Deno.test("status accepts an active_at that refresh.ts writes from a feed dated 2 h ahead", () => {
   const stats = statsOf([Date.now() + 2 * 3_600_000]);
   if (!stats) throw new Error("expected statsOf to keep a date 2 h ahead");
-  ageS(stats.active_at, "active_at", FEED_SKEW_S);
+  refreshAgeS(Array(100).fill(stats));
 });

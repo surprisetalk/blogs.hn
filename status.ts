@@ -9,7 +9,7 @@ const TIMEOUT_MS = 15_000;
 const HOUR_S = 3600;
 const DAY_S = 24 * HOUR_S;
 // PAGE_SIZE in build.js.
-export const PAGE_SIZE = 1000;
+const PAGE_SIZE = 1000;
 // pc's blogs-deploy timer fires the Cloudflare deploy hook every 2 hours. Three hours allows one slow Cloudflare build.
 // This also catches a build.js crash and an exhausted Cloudflare build quota.
 const BUILT_LIMIT_S = 3 * HOUR_S;
@@ -20,7 +20,7 @@ const REFRESH_LIMIT_S = 8 * DAY_S;
 // Clock skew between this host and the source.
 export const SKEW_S = 300;
 // refresh.ts statsOf admits feed dates up to a day ahead, for feeds with a wrong time zone.
-export const FEED_SKEW_S = DAY_S;
+const FEED_SKEW_S = DAY_S;
 
 // A condition scores 1.0 at the minimum passing grade. A limit over an age scores 1.0 at the limit.
 const within = (limitS: number, ageS: number) => limitS / Math.max(ageS, 1);
@@ -102,21 +102,7 @@ const builtAgeS = (built: string | undefined) => {
   return ageS(built, `${SITE} <meta name="built">`, SKEW_S);
 };
 
-const refreshAgeS = async () => {
-  const git = await new Deno.Command("git", {
-    args: ["cat-file", "blob", BLOGS_JSON],
-    cwd: import.meta.dirname,
-    stdout: "piped",
-    stderr: "piped",
-  }).output();
-  if (!git.success) {
-    throw new Error(
-      `git cat-file blob ${BLOGS_JSON}: expected main's blogs.json, received exit ${git.code}: ${
-        new TextDecoder().decode(git.stderr).trim()
-      }. Fix: git fetch origin, then check developer-pull on pc.`,
-    );
-  }
-  const blogs = json(BLOGS_JSON, new TextDecoder().decode(git.stdout));
+export const refreshAgeS = (blogs: unknown) => {
   if (!Array.isArray(blogs)) {
     throw new Error(
       `${BLOGS_JSON}: expected an array, received ${typeof blogs}.`,
@@ -147,6 +133,23 @@ const refreshAgeS = async () => {
     );
   }
   return ages[REFRESH_RANK - 1];
+};
+
+const mainBlogs = async () => {
+  const git = await new Deno.Command("git", {
+    args: ["cat-file", "blob", BLOGS_JSON],
+    cwd: import.meta.dirname,
+    stdout: "piped",
+    stderr: "piped",
+  }).output();
+  if (!git.success) {
+    throw new Error(
+      `git cat-file blob ${BLOGS_JSON}: expected main's blogs.json, received exit ${git.code}: ${
+        new TextDecoder().decode(git.stderr).trim()
+      }. Fix: git fetch origin, then check developer-pull on pc.`,
+    );
+  }
+  return json(BLOGS_JSON, new TextDecoder().decode(git.stdout));
 };
 
 const oldestPrAgeS = async () => {
@@ -184,7 +187,7 @@ if (import.meta.main) {
   // Then the page is timed alone, so neither the blogs.json parse nor a slow GitHub answer slows its timing.
   const [warm, refresh, pr] = await Promise.all([
     orZero(() => get(SITE, "HEAD")),
-    orZero(refreshAgeS),
+    orZero(async () => refreshAgeS(await mainBlogs())),
     orZero(oldestPrAgeS),
   ]);
   const s = warm === null ? null : await orZero(site);
