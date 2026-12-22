@@ -1001,6 +1001,8 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
             objectID: "1",
           }],
         })
+        : url === "https://moved.example/"
+        ? '<a href="/feed.xml">rss</a><a href="/about">about</a><a rel="me" href="/@bob">me</a>'
         : url === "https://new.example/~a"
         ? '<html><link rel="alternate" type="application/rss+xml" href="new.xml"></html>'
         : "<html><title>t</title></html>",
@@ -1011,7 +1013,9 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
     );
     // A constructed Response has no url, and fetchHtml checks it for redirects.
     return Promise.resolve(Object.defineProperty(res, "url", {
-      value: url.endsWith("/~a") ? url + "/" : url,
+      value: url.endsWith("/~a")
+        ? url + "/"
+        : url.replace("//moved.", "//blog.moved."),
     }));
   };
   try {
@@ -1061,7 +1065,14 @@ Deno.test("enrich: a known feed is never fetched, a new feed waits for the store
       "a feed found on the page waits for the store",
     );
     assertEquals(fresh.hn?.[0].title, "μ <input> &lt;", "decoded once");
-    assertEquals([c.pageOk, c.feedOk, c.feedUnseen], [3, 1, 0]);
+    const moved: Blog = { url: "https://moved.example/" };
+    await enrich(moved, c, times);
+    assertEquals(
+      [moved.feed, moved.about, moved.mastodon],
+      ["https://blog.moved.example/feed.xml", undefined, undefined],
+      "links resolve on the host that served them",
+    );
+    assertEquals([c.pageOk, c.feedOk, c.feedUnseen], [4, 1, 0]);
     await enrich(
       { url: "https://c.example/", feed: "https://c.example/rss" },
       c,

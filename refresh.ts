@@ -937,6 +937,8 @@ export const enrich = async (
   if (page) {
     const { html, base } = page;
     const links = extractLinks(html, base);
+    // example.com may redirect to blog.example.com, and relative links live there.
+    const served = stripWww(new URL(base).hostname);
     const own = links.filter((l) => stripWww(l.href.hostname) === host);
     c.filled += fillMissing(blog, {
       title: extractTitle(html),
@@ -944,8 +946,12 @@ export const enrich = async (
       keywords: clean(extractMeta(html, "keywords")),
       about: extractPage(own, "about"),
       now: extractPage(own, "now"),
-      feed: extractFeed(links, own, blog.url),
-      ...extractSocials(links, host, html),
+      feed: extractFeed(
+        links,
+        links.filter((l) => stripWww(l.href.hostname) === served),
+        blog.url,
+      ),
+      ...extractSocials(links, served, html),
     });
   }
   // People often keep social links on /about instead of the homepage.
