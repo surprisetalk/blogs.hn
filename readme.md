@@ -85,30 +85,31 @@ table is over 48 hours old, or when the rows read differ from the manifest's
 count. A feed found by the scrape in a full run gets its stats once shelob has
 fetched it. Adding blogs by URL needs no keys.
 
+The refresh fills in missing fields (title, desc, feed, about, now, and
+github/bluesky/x/mastodon profiles found on the blog's homepage or /about page)
+and updates HackerNews stories and the feed stats. It never overwrites any other
+value, so hand-curated edits are safe.
+
 `tags` holds 1 to 3 topics from `topics.json`, strongest first. Only a
 deliberate run of `deno task topics` on pc sets them; the refresh keeps them as
 they are. It reads the title and body of each blog's newest 50 posts from
 shelob's `feed_item` (the body only for those rows), embeds each with
-nomic-embed-text on pc's `llama-cpp-embed` (`127.0.0.1:8081`), and adds the
-blog's desc as one more point. Each point votes for its nearest topic. A blog
-takes its top topic, plus any topic with 20% of its points. `vectors.tsv`
-(gitignored) caches the post vectors, so a rerun embeds only new posts and a
-crashed run resumes. Without `topics.json`, the run first fits 40 topics with
-k-means over the post vectors and names each with Gemma on pc
-(`127.0.0.1:8080`). Gemma's names repeat and run long, so shorten each by hand
-to a unique tag, such as `css`, `week`, or `pl`, then commit `topics.json` and
-run again to tag. Delete it to fit again. A new blog gets tags at the next run.
+nomic-embed-text on pc's `llama-cpp-embed` (`127.0.0.1:8081`), and adds one more
+point from the blog's desc, keywords, and top HN titles. Each point votes for
+its nearest topic. A blog takes its top topic, plus any topic with 20% of its
+points. `vectors.tsv` (gitignored) caches the post vectors, so a rerun embeds
+only new posts and a crashed run resumes. Without `topics.json`, the run first
+fits 40 topics with k-means over the post vectors and names each with Gemma on
+pc (`127.0.0.1:8080`). Gemma's names repeat and run long, so shorten each by
+hand to a unique tag, such as `css`, `week`, or `pl`, then commit `topics.json`
+and run again to tag. Delete it to fit again. A new blog gets tags at the next
+run.
 
 `city`, such as `San Jose, US` or `Portland, Maine, US`, is curated. It was
 filled once from GitHub profile locations and nownownow.com, then checked by
 hand, and no refresh changes it. Add or fix it in a pull request as `City, CC`,
 with the ISO country code. A town takes its nearby big city: Brooklyn is
 `New York City, US`.
-
-It fills in missing fields (title, desc, feed, about, now, and
-github/bluesky/x/mastodon profiles found on the blog's homepage or /about page)
-and updates HackerNews stories. It never overwrites existing values, so
-hand-curated edits are safe.
 
 Every write also normalizes the whole file: fields are sorted, text is trimmed,
 and anything that cannot be attributed to the blog is dropped (off-site /about
@@ -138,12 +139,12 @@ Pages deploy hook every 2 hours. The hook URL is a secret in `.env.deploy`.
 
 `blogs.json` is the whole directory, and the
 [OPML export](https://blogs.hn/blogs.hn.opml) carries every feed in it. The
-front page is smaller on purpose: a blog is eligible only if it has a feed, has
-posted within two years, and says something about itself, and the page then
-draws a weighted random sample of 1000 from that pool — better blogs are
-likelier to appear, but the page rebuilds every 2 hours, so the rest get their
-turn. Being left off the page is not a judgement on a blog; it usually means we
-could not find a feed.
+front page is smaller on purpose: a blog is eligible only if it has a title and
+a feed, has posted within two years, and says something about itself, and the
+page then draws a weighted random sample of 1000 from that pool — better blogs
+are likelier to appear, but the page rebuilds every 2 hours, so the rest get
+their turn. Being left off the page is not a judgement on a blog; it missed one
+of these or the draw.
 
 Each tag gets a page at `/c/<tag>` with the same eligibility and sample, and
 every listing page starts with a line of links to every tag. Each city gets a

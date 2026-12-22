@@ -82,11 +82,6 @@ const quality = (blog) => {
   );
 };
 
-for (const blog of allBlogs) {
-  blog.title = (blog.title || "").trim();
-  blog.desc = (blog.desc || "").trim();
-}
-
 // Weighted sample without replacement (Efraimidis-Spirakis): a blog's chance
 // of being drawn is proportional to its quality, so the page leans good
 // without becoming the same thousand blogs every build. The site rebuilds every
@@ -149,7 +144,7 @@ for (const blog of qualified) {
     throw new Error(
       `build.js: expected ${blog.url} to have a city with letters or digits, received ${
         JSON.stringify(blog.city)
-      }. Fix: run refresh.ts --fmt, then check cities.tsv.`,
+      }. Fix: write the city in blogs.json as "City, CC".`,
     );
   }
   if (!cities.has(s)) cities.set(s, { names: new Set(), blogs: [] });
@@ -182,25 +177,8 @@ const card = (blog) => {
     .replace(/[^A-Za-z0-9]/g, (c) => `<wbr/>${esc(c)}`);
   index += `<div class="blog">`;
   index += `<h2><a href="${esc(blog.url)}">${link}</a></h2>`;
-  const linkTitles = [
-    "about",
-    "now",
-    "feed",
-    "github",
-    "bluesky",
-    "x",
-    "mastodon",
-  ];
-  const links = [
-    blog.about,
-    blog.now,
-    blog.feed,
-    blog.github,
-    blog.bluesky,
-    blog.x,
-    blog.mastodon,
-  ]
-    .map((x, i) => x && `<a href="${esc(x)}">${linkTitles[i]}</a>`)
+  const links = ["about", "now", "feed", "github", "bluesky", "x", "mastodon"]
+    .map((k) => blog[k] && `<a href="${esc(blog[k])}">${k}</a>`)
     .concat(
       ...(blog.tags ?? []).map((t) => `<a href="/c/${t}">#${t}</a>`),
       blog.city &&
