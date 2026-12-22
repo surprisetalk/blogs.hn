@@ -7,10 +7,6 @@ html {
   font-family: ui-rounded, "Caros Soft", sans-serif;
 }
 
-i {
-  font-style: initial;
-}
-
 body {
   font-weight: 400;
   line-height: 1.75;
@@ -25,7 +21,6 @@ p strong {
 }
 
 h2 {
-  /* margin: 3rem 0 1.38rem; */
   margin: 0;
   margin-bottom: 1.38rem;
   font-weight: 700;
@@ -98,7 +93,6 @@ main > div {
 }
 
 #index {
-  column-count: auto;
   column-width: 22rem;
   column-gap: 3rem;
 }

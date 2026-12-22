@@ -1,7 +1,7 @@
 #!/bin/sh
 # The checks of .github/workflows/ci.yml, plus gitleaks and shellcheck. It makes no network call.
 set -e
-for tool in gitleaks shellcheck; do command -v "$tool" >/dev/null || { echo "pre-commit: expected $tool on PATH, received none. Fix: brew install $tool" >&2; exit 1; }; done
+for tool in gitleaks shellcheck; do command -v "$tool" >/dev/null || { echo "pre-commit: expected $tool on PATH, received none. Fix: install $tool (brew on the Mac, /etc/nixos on pc)" >&2; exit 1; }; done
 export DENO_NO_UPDATE_CHECK=1
 # jj ci runs this hook in a jj clone, such as pc's blogs-refresh, and git commit runs it in a git-only clone, such as pc's ~/Developer/blogs.hn.
 if jj root >/dev/null 2>&1; then

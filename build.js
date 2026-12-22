@@ -1,8 +1,7 @@
 const fs = require("fs");
-const process = require("child_process");
 
-process.execSync("mkdir -p dist");
-process.execSync("cp style.css dist/style.css");
+fs.mkdirSync("dist", { recursive: true });
+fs.copyFileSync("style.css", "dist/style.css");
 
 const raw = fs.readFileSync("./template.html", "utf-8");
 // A formatter once rewrote the slot as {{ body }}, and replace() then built pages with no body.
@@ -18,24 +17,14 @@ for (const slot of ["{{body}}", '<meta name="built" content="{{built}}" />']) {
 // status.ts reads this stamp to tell whether pc's blogs-deploy timer still runs.
 const template = raw.replace("{{built}}", new Date().toISOString());
 
-const esc = (unsafe) => {
-  return unsafe.replace(/[<>&'"]/g, (c) => {
-    switch (c) {
-      case "<":
-        return "&lt;";
-      case ">":
-        return "&gt;";
-      case "&":
-        return "&amp;";
-      case "'":
-        return "&apos;";
-      case '"':
-        return "&quot;";
-      default:
-        return c;
-    }
-  });
+const ESC = {
+  "<": "&lt;",
+  ">": "&gt;",
+  "&": "&amp;",
+  "'": "&apos;",
+  '"': "&quot;",
 };
+const esc = (unsafe) => unsafe.replace(/[<>&'"]/g, (c) => ESC[c]);
 
 const allBlogs = require("./blogs.json");
 if (!Array.isArray(allBlogs)) {
@@ -220,8 +209,8 @@ const card = (blog) => {
     .filter((x) => x)
     .join(" • ");
 
-  const title_ = [esc(blog.title), links].filter((x) => x).join(` • `);
-  if (title_) index += `<p><strong>${title_}</strong></p>`;
+  // qualifies() requires a title and a feed, so neither side is empty.
+  index += `<p><strong>${esc(blog.title)} • ${links}</strong></p>`;
   if (blog.desc) index += `<p class="small"><em>${esc(blog.desc)}</em></p>`;
   if (blog.hn) {
     index += `<table>`;
@@ -256,7 +245,7 @@ const script = `
         temp.appendChild(temp.children[Math.random() * i |0]);
       main.parentNode.replaceChild(temp, main);
     }
-    const x = document.getElementById('shuffle').style.display = 'initial';
+    document.getElementById('shuffle').style.display = 'initial';
 
     const openLinksInNewTab = window.location.search.substring(1).split("&").includes("newTab"); 
     const anchorTarget = openLinksInNewTab ? "_blank" : "_self";
@@ -280,7 +269,10 @@ const listing = (head, pool) =>
 
 fs.writeFileSync("./dist/index.html", listing(nav(), qualified));
 // A tag or city that empties must lose its page.
-process.execSync("rm -rf dist/c dist/city && mkdir -p dist/c dist/city");
+for (const dir of ["dist/c", "dist/city"]) {
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.mkdirSync(dir);
+}
 for (const [t, pool] of tags) {
   fs.writeFileSync(`./dist/c/${t}.html`, listing(nav(t), pool));
 }
@@ -322,17 +314,13 @@ fs.writeFileSync(
   <body>
 ${
     allBlogs
-      .filter((blog) => blog.title && blog.feed && blog.url)
-      .map((blog) =>
-        `<outline type="rss" text="${esc(blog.title.trim())}" title="${
-          esc(blog.title.trim())
-        }" htmlUrl="${esc(blog.url.trim())}" xmlUrl="${
-          esc(blog.feed.trim())
-        }" />`.replace(
-          /\s+/gi,
-          " ",
-        )
-      )
+      .filter((blog) => blog.feed)
+      .map((blog) => {
+        const name = esc(blog.title || blog.url);
+        return `<outline type="rss" text="${name}" title="${name}" htmlUrl="${
+          esc(blog.url)
+        }" xmlUrl="${esc(blog.feed)}" />`;
+      })
       .join("\n")
   }
   </body>

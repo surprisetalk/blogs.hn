@@ -68,6 +68,9 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
         feed: "https://example.org/feed.xml",
         active_at: new Date().toISOString(),
         city: "Zurich, CH",
+      }, {
+        url: "https://untitled.example",
+        feed: "https://untitled.example/feed.xml",
       }]),
     );
     const { code, stderr } = await new Deno.Command("node", {
@@ -97,6 +100,15 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
     }
     if (!html.includes('<nav class="small"><a href="/c/ai">ai</a></nav>')) {
       throw new Error("expected the strip to link /c/ai");
+    }
+    const opml = await Deno.readTextFile(`${dir}/dist/blogs.hn.opml`);
+    if (
+      !opml.includes('text="https://untitled.example"') ||
+      opml.split("<outline ").length !== 4
+    ) {
+      throw new Error(
+        `expected the OPML to carry all 3 feeds, the untitled one by its URL, received ${opml}`,
+      );
     }
     const ai = await Deno.readTextFile(`${dir}/dist/c/ai.html`);
     if (page(ai).blogs !== 1 || !ai.includes("<strong>ai</strong>")) {

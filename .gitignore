@@ -1,9 +1,5 @@
 /dist
-/node_modules
-package.json
-yarn.lock
 .DS_Store
 .env
 .env.*
-!.env.example
 /vectors.tsv

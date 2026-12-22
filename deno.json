@@ -16,14 +16,8 @@
     "exclude": [
       "blogs.json",
       "dist/",
-      ".impeccable/",
       "template.html",
       "todo.md"
-    ]
-  },
-  "lint": {
-    "exclude": [
-      "dist/"
     ]
   }
 }

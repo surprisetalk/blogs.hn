@@ -74,8 +74,11 @@ deno run --env-file=.env --allow-env=SHELOB_ACCOUNT_ID,SHELOB_ACCESS_KEY_ID,SHEL
 
 The full refresh reads each blog's `active_at`, `posts`, and `cadence` from
 shelob's `feed_item` table (a read-only R2 bucket) and fetches no known feed.
-`posts` counts every dated item shelob has seen; an undated item is ignored.
-`.env` (git-ignored) needs `SHELOB_ACCOUNT_ID`, `SHELOB_ACCESS_KEY_ID`,
+`active_at` is the newest post's date, `posts` counts every dated item shelob
+has seen, and `cadence` is the median days between posts. A blog with no feed
+has none of the three. A blog that advertises no feed gets the conventional
+paths (`/feed.xml`, `/index.xml`, `/feeds/posts/default`, …) probed. `.env`
+(git-ignored) needs `SHELOB_ACCOUNT_ID`, `SHELOB_ACCESS_KEY_ID`,
 `SHELOB_SECRET_ACCESS_KEY`, and `SHELOB_BUCKET`. A blog whose feed has no rows
 there keeps its stats, but the run fails when no blog feed has rows, when the
 table is over 48 hours old, or when the rows read differ from the manifest's
@@ -131,15 +134,6 @@ asks GitHub for the oldest open pull request. It reads `blogs.json` at
 `blogs-deploy` timer on pc (`flake.nix` in surprisetalk/pc) POSTs the Cloudflare
 Pages deploy hook every 2 hours. The hook URL is a secret in `.env.deploy`.
 
-## Activity
-
-`active_at`, `posts`, and `cadence` are read from the blog's feed: the date of
-the newest post, how many dated entries the feed carries, and the median days
-between posts. They refresh on every run rather than being filled once, and they
-are dropped if the feed goes away. Blogs that advertise no feed get the
-conventional paths (`/feed.xml`, `/index.xml`, `/feeds/posts/default`, …) probed
-before we give up.
-
 ## What the site shows
 
 `blogs.json` is the whole directory, and the
@@ -152,5 +146,5 @@ turn. Being left off the page is not a judgement on a blog; it usually means we
 could not find a feed.
 
 Each tag gets a page at `/c/<tag>` with the same eligibility and sample, and
-every page starts with a line of links to every tag. Each city gets a page at
-`/city/<city>`. A blog's card links its tags and city.
+every listing page starts with a line of links to every tag. Each city gets a
+page at `/city/<city>`. A blog's card links its tags and city.
