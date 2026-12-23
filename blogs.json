@@ -1855,6 +1855,19 @@
     ]
   },
   {
+    "url": "https://ahmedevsaad.com",
+    "title": "Ahmed Saad Design & Development",
+    "desc": "Ahmed Saad — freelance web designer and WordPress developer in Riyadh. Articles on WordPress, WooCommerce and client-friendly website design.",
+    "tags": [
+      "css",
+      "software",
+      "blogging"
+    ],
+    "city": "riyadh-sa",
+    "about": "https://ahmedevsaad.com/en/about/",
+    "feed": "https://ahmedevsaad.com/en/feed/"
+  },
+  {
     "url": "https://ahnfelt.medium.com",
     "title": "Joakim Ahnfelt-Rønne",
     "desc": "Read writing from Joakim Ahnfelt-Rønne on Medium. MSc Computer Science, working with functional programming in the industry — github.com/ahnfelt. Every day, Joakim Ahnfelt-Rønne and thousands of other voices read, write, and share important stories on Medium.",
