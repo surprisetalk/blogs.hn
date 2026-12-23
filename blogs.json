@@ -20966,6 +20966,16 @@
     "x": "https://x.com/JWCooney"
   },
   {
+    "url": "https://kahrens.com",
+    "title": "Ken Ahrens",
+    "desc": "Ken Ahrens writes about running AI models locally, testing software changes and building developer tools.",
+    "about": "https://kahrens.com/about/",
+    "feed": "https://kahrens.com/rss.xml",
+    "active_at": "2026-12-14T09:00:00Z",
+    "posts": 22,
+    "cadence": 13
+  },
+  {
     "url": "https://kajic.com",
     "title": "ka-yich",
     "keywords": "google,google ads,duckduckgo,protonmail,wolt",
