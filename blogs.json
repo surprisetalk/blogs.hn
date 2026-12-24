@@ -7718,6 +7718,15 @@
     "github": "https://github.com/acnolan"
   },
   {
+    "url": "https://blog.lynxflow.co/en/",
+    "title": "Lynx Tech Blog",
+    "desc": "Bilingual technical blog covering AI engineering, LLM launches, open-source tooling, and 140 original deep-research benchmarks.",
+    "feed": "https://blog.lynxflow.co/en/index.xml",
+    "active_at": "2026-12-24T00:00:00Z",
+    "posts": 50,
+    "cadence": 1
+  },
+  {
     "url": "https://blog.marcua.net",
     "title": "N=1 (marcua’s blog)",
     "desc": "I’m the Co-Founder and CTO of B12, where we’re building a better future of creative and analytical work. Before that, I was Director of Data at Locu, a startup that was acquired by GoDaddy. I went to grad school at MIT’s CSAIL. One time in Jerusalem I ate a whole tub of hummus on my own. I don’t reg",
