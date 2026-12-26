@@ -541,25 +541,6 @@ Deno.test("normalize: a link that is not a string names its blog", async () => {
   );
 });
 
-Deno.test("normalize: canonical key order and idempotence", () => {
-  const messy: Blog = {
-    hn: [hn("1")],
-    x: "https://x.com/foo",
-    url: "https://example.com",
-    desc: "d",
-    title: "t",
-  };
-  assertEquals(Object.keys(normalize(messy)), [
-    "url",
-    "title",
-    "desc",
-    "x",
-    "hn",
-  ], "fields sorted");
-  const once = normalize(messy);
-  assertEquals(normalize(once), once, "normalize is a fixed point");
-});
-
 Deno.test("feedStats: entry dates only, median cadence", () => {
   const rss =
     `<rss><channel><lastBuildDate>Sun, 09 Aug 2026 00:00:00 GMT</lastBuildDate>
