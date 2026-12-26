@@ -142,6 +142,11 @@ Deno.test("extractors: <!-- in a script or an attribute opens no comment", () =>
     }
   }
   assertEquals(extractTitle("<title>Ann<p>body text"), "Ann", "unclosed");
+  assertEquals(
+    extractTitle("<title><!-- seo -->Ann<!-- --> Lee</title>"),
+    "Ann Lee",
+    "comments in a title",
+  );
 });
 
 Deno.test("socials: ambiguity and decoys", () => {

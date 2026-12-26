@@ -143,9 +143,9 @@ export const extractLinks = (html: string, base: string): Link[] => {
   return links;
 };
 
-// An unclosed <title> holds the rest of the page as text, so the title ends at the first "<".
+// An unclosed <title> holds the rest of the page as text, so the title ends at the first "<" that opens no comment. clean drops the comments.
 export const extractTitle = (html: string): string | undefined =>
-  clean(elements(html, ["title"])[0]?.text.split("<")[0]);
+  clean(elements(html, ["title"])[0]?.text.split(/<(?!!--)/)[0]);
 
 export const extractMeta = (html: string, key: string): string | undefined => {
   const meta = elements(html, ["meta"]).find((e) =>
