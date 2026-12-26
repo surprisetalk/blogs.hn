@@ -122,6 +122,28 @@ Deno.test("extractors on kitchen-sink homepage", () => {
   );
 });
 
+Deno.test("extractors: <!-- in a script or an attribute opens no comment", () => {
+  for (
+    const [html, desc] of [
+      [
+        '<meta name="description" content="Notes &lt;!-- more"><title>Ann</title><!-- nav --><a href="/about">a</a>',
+        "Notes",
+      ],
+      [
+        '<script>const s = "<!--";</script><title>Ann</title><meta name="description" content="Hi"><a href="/about">a</a><!-- end -->',
+        "Hi",
+      ],
+    ]
+  ) {
+    for (const h of [html, html.replace("&lt;!--", "<!--")]) {
+      assertEquals(extractTitle(h), "Ann", "title");
+      assertEquals(extractDesc(h), desc, "desc");
+      assertEquals(extractLinks(h, BASE).length, 1, "links");
+    }
+  }
+  assertEquals(extractTitle("<title>Ann<p>body text"), "Ann", "unclosed");
+});
+
 Deno.test("socials: ambiguity and decoys", () => {
   const two = extractLinks(
     `<a href="https://github.com/alice"></a><a href="https://github.com/bob"></a>`,
@@ -964,6 +986,17 @@ Deno.test("loadFeedTimes: a bad store crashes with expected and received", async
       loadFeedTimes(store, new Set([FEED_A])),
       "stale",
       "built_at",
+    );
+  });
+  await withStore({}, async (store) => {
+    await failsWith(
+      loadFeedTimes(
+        { ...store, endpoint: "http://127.0.0.1:1" },
+        new Set([FEED_A]),
+      ),
+      "Cannot reach the store",
+      "Expected: a reply within 60s",
+      "Source: http://127.0.0.1:1/",
     );
   });
   await withStore({ rows: FIXTURE_ROWS + 1 }, async (store) => {

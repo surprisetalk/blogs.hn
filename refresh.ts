@@ -7,6 +7,7 @@
 import { AwsClient } from "aws4fetch";
 // Strict: a bare "&copy" in a URL's query string stays as it is.
 import { decodeHTMLStrict as decodeEntities } from "entities";
+import { Parser } from "htmlparser2";
 import { parquetReadObjects } from "hyparquet";
 import { compressors } from "hyparquet-compressors";
 
@@ -74,11 +75,10 @@ const JUNK =
 const LEAK =
   /<!--|!--|\{\{|\{%|window\.\w+\s*=|document\.\w+\(|\bgtag\(|(?:\b(?:div|span|p|a|img|iframe|script|style|button|input|form)\s+)?(?:style|href|src|class|width|height|alt|id)\s*=\s*"/i;
 
-const uncomment = (html: string) => html.replace(/<!--[\s\S]*?-->/g, " ");
-
 export const clean = (s?: string): string | undefined => {
   if (!s) return undefined;
-  let t = uncomment(decodeEntities(s))
+  let t = decodeEntities(s)
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
     .replace(/<\/?[a-z][^>]*>/gi, " ")
     // deno-lint-ignore no-control-regex
@@ -101,45 +101,57 @@ export const clean = (s?: string): string | undefined => {
 
 type Link = { tag: string; href: URL; rel: string; type: string };
 
-const attr = (tag: string, name: string): string | undefined => {
-  const m = tag.match(
-    new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s"'>]+))`, "i"),
-  );
-  return m && decodeEntities(m[2] ?? m[3] ?? m[4]) || undefined;
+type Element = { name: string; attribs: Record<string, string>; text: string };
+
+// NOTE: Collect elements from htmlparser2's callbacks. Alternative: parseDocument. It takes 4 times as long on 100,000 unclosed divs, and the extractors need no tree.
+const elements = (html: string, names: string[]): Element[] => {
+  const found: Element[] = [];
+  let open: Element | undefined;
+  new Parser({
+    onopentag(name, attribs) {
+      open = { name, attribs, text: "" };
+      if (names.includes(name)) found.push(open);
+    },
+    ontext(data) {
+      if (open) open.text += data;
+    },
+    onclosetag() {
+      open = undefined;
+    },
+    // Raw: htmlparser2 decodes a bare "&copy" in a URL's query string.
+  }, { decodeEntities: false }).end(html);
+  return found;
 };
+
+const attr = (e: Element, name: string): string | undefined =>
+  decodeEntities(e.attribs[name] ?? "") || undefined;
 
 export const extractLinks = (html: string, base: string): Link[] => {
   const links: Link[] = [];
-  for (const [tag, name] of uncomment(html).matchAll(/<(a|link)\b[^>]*>/gi)) {
-    const href = attr(tag, "href");
-    if (!href) continue;
-    try {
-      const url = new URL(href, base);
-      url.hash = "";
-      if (url.protocol === "http:" || url.protocol === "https:") {
-        links.push({
-          tag: name.toLowerCase(),
-          href: url,
-          rel: (attr(tag, "rel") ?? "").toLowerCase(),
-          type: (attr(tag, "type") ?? "").toLowerCase(),
-        });
-      }
-    } catch {
-      // unparseable href
-    }
+  for (const e of elements(html, ["a", "link"])) {
+    const href = attr(e, "href");
+    const url = href && URL.parse(href, base);
+    if (!url || !/^https?:$/.test(url.protocol)) continue;
+    url.hash = "";
+    links.push({
+      tag: e.name,
+      href: url,
+      rel: (attr(e, "rel") ?? "").toLowerCase(),
+      type: (attr(e, "type") ?? "").toLowerCase(),
+    });
   }
   return links;
 };
 
+// An unclosed <title> holds the rest of the page as text, so the title ends at the first "<".
 export const extractTitle = (html: string): string | undefined =>
-  clean(uncomment(html).match(/<title[^>]*>([^<]*)/i)?.[1]);
+  clean(elements(html, ["title"])[0]?.text.split("<")[0]);
 
 export const extractMeta = (html: string, key: string): string | undefined => {
-  for (const [tag] of uncomment(html).matchAll(/<meta\b[^>]*>/gi)) {
-    if ((attr(tag, "name") ?? attr(tag, "property"))?.toLowerCase() === key) {
-      return attr(tag, "content");
-    }
-  }
+  const meta = elements(html, ["meta"]).find((e) =>
+    (attr(e, "name") ?? attr(e, "property"))?.toLowerCase() === key
+  );
+  return meta && attr(meta, "content");
 };
 
 export const extractDesc = (html: string): string | undefined =>
@@ -602,6 +614,13 @@ const storeGet = (store: Store) => {
     const res = await client.fetch(url, {
       ...init,
       signal: AbortSignal.timeout(STORE_TIMEOUT),
+    }).catch((err) => {
+      throw storeError(
+        "Cannot reach the store",
+        `a reply within ${STORE_TIMEOUT / 1000}s`,
+        msg(err),
+        url,
+      );
     });
     return { res, url };
   };
