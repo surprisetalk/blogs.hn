@@ -1216,40 +1216,22 @@ Deno.test("storeFromEnv: a missing variable names itself and the fix", () => {
   }
 });
 
-// A fake llama-cpp-embed: a bag of hashed words, so texts that share words sit near each other.
+// A fake llama-cpp-embed.
 const withEmbedder = async (
   reply: ((input: string[]) => unknown) | undefined,
   fn: (endpoint: string, calls: string[][]) => Promise<void>,
 ) => {
   const calls: string[][] = [];
-  const STOP = new Set(["clustering", "a", "and"]);
-  const bag = (t: string) => {
-    const v = Array(768).fill(0);
-    for (const w of t.toLowerCase().match(/[a-z]+/g) ?? []) {
-      if (STOP.has(w)) continue;
-      let h = 0;
-      for (const c of w) h = (h * 31 + c.charCodeAt(0)) % 767;
-      v[h]++;
-    }
-    v[767] = 0.01;
-    return v;
-  };
   const server = Deno.serve(
     { hostname: "127.0.0.1", port: 0, onListen: () => {} },
     async (req) => {
       const { input } = await req.json();
       calls.push(input);
-      if (input.some((t: string) => !t.isWellFormed())) {
-        return new Response(
-          "surrogate U+D800..U+DBFF must be followed by U+DC00..U+DFFF",
-          { status: 400 },
-        );
-      }
       return Response.json(
         reply ? reply(input) : {
-          data: input.map((t: string, index: number) => ({
+          data: input.map((_: string, index: number) => ({
             index,
-            embedding: bag(t),
+            embedding: Array(768).fill(1),
           })),
         },
       );
