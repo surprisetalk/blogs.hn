@@ -49,6 +49,7 @@ const assert = (cond: unknown, msg: string) => {
 const BASE = "https://example.com/";
 const HOMEPAGE = `<!doctype html>
 <html><head>
+<!-- <title>ghost</title><meta name="description" content="ghost"> -->
 <title>Foo &amp; Bar &#8212; notes</title>
 <meta content="Systems &amp; stuff" name="description">
 <meta name="keywords" content="systems, programming">

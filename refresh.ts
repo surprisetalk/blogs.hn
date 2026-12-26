@@ -74,10 +74,11 @@ const JUNK =
 const LEAK =
   /<!--|!--|\{\{|\{%|window\.\w+\s*=|document\.\w+\(|\bgtag\(|(?:\b(?:div|span|p|a|img|iframe|script|style|button|input|form)\s+)?(?:style|href|src|class|width|height|alt|id)\s*=\s*"/i;
 
+const uncomment = (html: string) => html.replace(/<!--[\s\S]*?-->/g, " ");
+
 export const clean = (s?: string): string | undefined => {
   if (!s) return undefined;
-  let t = decodeEntities(s)
-    .replace(/<!--[\s\S]*?-->/g, " ")
+  let t = uncomment(decodeEntities(s))
     .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
     .replace(/<\/?[a-z][^>]*>/gi, " ")
     // deno-lint-ignore no-control-regex
@@ -109,8 +110,7 @@ const attr = (tag: string, name: string): string | undefined => {
 
 export const extractLinks = (html: string, base: string): Link[] => {
   const links: Link[] = [];
-  const visible = html.replace(/<!--[\s\S]*?-->/g, " ");
-  for (const [tag, name] of visible.matchAll(/<(a|link)\b[^>]*>/gi)) {
+  for (const [tag, name] of uncomment(html).matchAll(/<(a|link)\b[^>]*>/gi)) {
     const href = attr(tag, "href");
     if (!href) continue;
     try {
@@ -132,10 +132,10 @@ export const extractLinks = (html: string, base: string): Link[] => {
 };
 
 export const extractTitle = (html: string): string | undefined =>
-  clean(html.match(/<title[^>]*>([^<]*)/i)?.[1]);
+  clean(uncomment(html).match(/<title[^>]*>([^<]*)/i)?.[1]);
 
 export const extractMeta = (html: string, key: string): string | undefined => {
-  for (const [tag] of html.matchAll(/<meta\b[^>]*>/gi)) {
+  for (const [tag] of uncomment(html).matchAll(/<meta\b[^>]*>/gi)) {
     if ((attr(tag, "name") ?? attr(tag, "property"))?.toLowerCase() === key) {
       return attr(tag, "content");
     }
