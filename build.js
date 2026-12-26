@@ -90,7 +90,7 @@ const sample = (pool) => {
   const blogs = pool
     .map((blog) => ({
       blog,
-      key: Math.random() ** (1 / Math.max(1, quality(blog))),
+      key: Math.random() ** (1 / quality(blog)),
     }))
     .sort((a, b) => b.key - a.key)
     .slice(0, PAGE_SIZE)
