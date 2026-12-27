@@ -276698,6 +276698,20 @@
     ]
   },
   {
+    "url": "https://syedaslam.com",
+    "title": "Syed Aslam",
+    "desc": "Syed Aslam writes about software, Rails, debugging, tools, and things he learns while building and maintaining systems.",
+    "about": "https://syedaslam.com/about/",
+    "feed": "https://syedaslam.com/rss.xml",
+    "active_at": "2026-12-22T00:00:00Z",
+    "posts": 69,
+    "cadence": 9.4,
+    "github": "https://github.com/aslam",
+    "bluesky": "https://bsky.app/profile/syedaslam.com",
+    "x": "https://x.com/syedaslam",
+    "mastodon": "https://ruby.social/@syed"
+  },
+  {
     "url": "https://syls.blog",
     "title": "Syl's Blog",
     "desc": "Welcome! Hey there! I'm Syl, and this is my little room on the 'net where I house everything near and dear to me. Please feel free to have a look around! ...",
