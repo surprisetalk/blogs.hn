@@ -125,6 +125,35 @@ Deno.test("build.js output carries what status reads, keeps $ patterns literal, 
     if (page(zurich).blogs !== 2 || !html.includes('href="/city/zurich-ch"')) {
       throw new Error("expected the card to link dist/city/zurich-ch.html");
     }
+    const titled = async (file: string, title: string, path: string) => {
+      const h = await Deno.readTextFile(`${dir}/dist/${file}`);
+      for (
+        const want of [
+          `<title>${title}</title>`,
+          `<link rel="canonical" href="https://blogs.hn${path}" />`,
+        ]
+      ) {
+        if (!h.includes(want)) {
+          throw new Error(`expected ${want} in dist/${file}`);
+        }
+      }
+      return h;
+    };
+    await titled("index.html", "blogs.hn", "/");
+    await titled("c/ai.html", "ai blogs - blogs.hn", "/c/ai");
+    await titled("404.html", "Not found - blogs.hn", "/404");
+    const all = await titled("all.html", "All blogs - blogs.hn", "/all");
+    if (all.split("<li>").length !== 5) {
+      throw new Error("expected dist/all.html to list all 4 blogs");
+    }
+    const index = await titled(
+      "city/index.html",
+      "Cities - blogs.hn",
+      "/city/",
+    );
+    if (!index.includes('<a href="/city/wroclaw-pl">Wrocław, PL</a> 1')) {
+      throw new Error("expected dist/city/index.html to list Wrocław");
+    }
     if (!html.includes('href="/city/wroclaw-pl"')) {
       throw new Error("expected the card to link /city/wroclaw-pl");
     }

@@ -19,6 +19,7 @@ import {
   loadFeedTimes,
   mergeHn,
   normalize,
+  normalizeAll,
   sameSite,
   statsOf,
   Store,
@@ -672,6 +673,74 @@ Deno.test("normalize: activity stats are tied to the feed", () => {
   );
 });
 
+Deno.test("normalizeAll: a story belongs to the most specific listed blog", () => {
+  const story = (id: string, url: string): Hn => ({ ...hn(id), url });
+  const post = story("1", "https://p.example.com/a");
+  const own = story("2", "https://example.com/b");
+  const ann = story("3", "https://example.com/~ann/c");
+  const got = normalizeAll([
+    { url: "https://example.com", hn: [post, own, ann] },
+    { url: "https://p.example.com", hn: [post] },
+    { url: "https://example.com/~ann", hn: [own, ann] },
+    // No listed blog fits this story better, so it stays with its parent.
+    { url: "https://solo.example", hn: [story("4", "https://x.solo.example")] },
+  ]);
+  assertEquals(got.map((b) => b.hn?.map((h) => h.id)), [
+    ["2"],
+    ["1"],
+    ["3"],
+    ["4"],
+  ]);
+});
+
+Deno.test("normalize: placeholder titles, comment feeds, and host profiles are not the blog's", () => {
+  const got = normalize({
+    url: "https://example.com.",
+    title: "Home",
+    desc: "Thoughts, stories and ideas.",
+    feed: "https://example.com/comments/feed",
+    github: "https://github.com/search",
+    x: "https://x.com/buttondown",
+  });
+  assertEquals(got, { url: "https://example.com" });
+  for (
+    const [title, want] of [
+      ["Home of the Brave", "Home of the Brave"],
+      ["Blog Алексея", "Blog Алексея"],
+      ["Notes — 王小明", "Notes — 王小明"],
+      ["日本のブログ – Just another WordPress.com weblog", "日本のブログ"],
+      ["C++ & C# | Just another WordPress site", "C++ & C#"],
+    ]
+  ) {
+    assertEquals(normalize({ url: "https://example.com", title }).title, want);
+  }
+  assertEquals(clean(".home { color: red; } Posts"), undefined, "scraped CSS");
+  const start = performance.now();
+  clean("日".repeat(100_000) + "b");
+  assert(performance.now() - start < 1000, "clean takes linear time");
+  assertEquals(
+    normalize({
+      url: "https://example.com.",
+      about: "https://example.com./about",
+    }).about,
+    "https://example.com./about",
+    "a trailing dot is the same host",
+  );
+  assertEquals(
+    normalize({
+      url: "https://example.com",
+      feed: "https://example.com/?feed=comments-rss2",
+    }).feed,
+    undefined,
+  );
+  assertEquals(
+    extractTitle(
+      '<title>Home</title><meta property="og:site_name" content="Example Blog">',
+    ),
+    "Example Blog",
+  );
+});
+
 Deno.test("sameSite", () => {
   assert(sameSite("www.taylor.town", "taylor.town"), "www stripped");
   assert(sameSite("blog.example.com", "example.com"), "subdomain matches");
@@ -763,6 +832,8 @@ Deno.test("blogs.json: structure", async () => {
   const HN_KEYS = ["created_at", "title", "url", "points", "comments", "id"];
   const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
   const seen = new Map<string, number>();
+  const feeds = new Map<string, string>();
+  const stories = new Map<string, string>();
   for (const [i, blog] of blogs.entries()) {
     const where = JSON.stringify(blog.url ?? blog);
     assert(
@@ -781,6 +852,16 @@ Deno.test("blogs.json: structure", async () => {
         `  deno run --allow-read=blogs.json --allow-write=blogs.json refresh.ts --fmt`,
     );
     seen.set(norm, i);
+    if (blog.feed) {
+      assert(
+        !feeds.has(blog.feed),
+        `duplicate feed: ${
+          feeds.get(blog.feed)
+        } and ${blog.url} both have ${blog.feed}.\n` +
+          `  Expected one entry per feed. Fix: keep the entry that hosts the blog, and delete the other.`,
+      );
+      feeds.set(blog.feed, blog.url);
+    }
     for (const [k, v] of Object.entries(blog)) {
       assert(KEYS.has(k), `unknown field ${JSON.stringify(k)} in ${where}`);
       if (k === "hn") {
@@ -803,6 +884,14 @@ Deno.test("blogs.json: structure", async () => {
             /^https?:\/\//.test(item.url as string),
             `bad hn.url in ${where}: ${item.url}`,
           );
+          const [id, url] = [item.id as string, item.url as string];
+          assert(
+            (stories.get(id) ?? url) === url,
+            `hn id ${id} names two stories: ${
+              stories.get(id)
+            } and ${url}. Fix: correct the wrong id.`,
+          );
+          stories.set(id, url);
         }
       } else if (NUM_KEYS.has(k)) {
         assert(
@@ -844,7 +933,7 @@ Deno.test("blogs.json: structure", async () => {
 });
 
 Deno.test("blogs.json: byte-stable serialization", () => {
-  const out = JSON.stringify(blogs.map(normalize), null, 2) + "\n";
+  const out = JSON.stringify(normalizeAll(blogs), null, 2) + "\n";
   if (out !== raw) {
     let i = 0;
     while (raw[i] === out[i]) i++;
@@ -859,7 +948,8 @@ Deno.test("blogs.json: byte-stable serialization", () => {
   }
 });
 
-const FIXTURE_ROWS = 7;
+// The item a1 has two versions: the older one is dated 2020.
+const FIXTURE_ROWS = 8;
 const FEED_A = "https://a.example/feed.xml";
 const FEED_B = "https://b.example/rss";
 
@@ -942,14 +1032,13 @@ Deno.test("loadFeedTimes: signed range reads of every part, then stats", async (
       "other feeds and unwanted feeds dropped",
     );
     assertEquals(
-      statsOf(times.get(FEED_A)!)?.posts,
-      6,
-      "the same part twice doubles the dated items: null dates dropped, 1970 left to statsOf",
+      statsOf(times.get(FEED_A)!),
+      { active_at: "2026-08-01T10:00:00Z", posts: 3, cadence: 10.5 },
+      "one date per item, from its newest version: null dates dropped, 1970 left to statsOf",
     );
     assertEquals(statsOf(times.get(FEED_B)!), {
       active_at: "2026-06-01T00:00:00Z",
-      posts: 2,
-      cadence: 0,
+      posts: 1,
     });
     assertEquals(
       seen.every((l) => l.includes("AWS4-HMAC-SHA256")),

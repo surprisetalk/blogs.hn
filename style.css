@@ -96,6 +96,14 @@ main > div {
   column-width: 22rem;
   column-gap: 3rem;
 }
+#all ul {
+  column-width: 22rem;
+  column-gap: 3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
 #about > div {
   max-width: 22rem;
   display: block;
