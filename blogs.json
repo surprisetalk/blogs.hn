@@ -159613,6 +159613,16 @@
     ]
   },
   {
+    "url": "https://cbtcbook.com/blog",
+    "title": "Chunjun Wang on Train Control",
+    "desc": "A signalling engineer writes about metro projects, train separation and what the dates in public transit records mean.",
+    "about": "https://cbtcbook.com/about.html",
+    "feed": "https://cbtcbook.com/blog/feed.xml",
+    "active_at": "2026-12-23T00:00:00Z",
+    "posts": 118,
+    "cadence": 1
+  },
+  {
     "url": "https://honzabe.com/blog/posts",
     "title": "Posts",
     "desc": "If Ernest Becker is correct, this blog is my attempt to defy death.",
