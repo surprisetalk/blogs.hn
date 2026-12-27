@@ -6272,6 +6272,7 @@
   },
   {
     "url": "https://blog.dannycastonguay.com",
+    "title": "Danny Castonguay",
     "desc": "Product Leader.",
     "tags": [
       "career"
@@ -7207,28 +7208,6 @@
     "github": "https://github.com/ryzom"
   },
   {
-    "url": "https://blog.kinglycrow.com",
-    "title": "The Crow's Nest",
-    "desc": "Your Argument Is Invalid - My Programmer Is A Bird",
-    "tags": [
-      "software"
-    ],
-    "feed": "https://blog.kinglycrow.com/rss/",
-    "active_at": "2026-02-20T06:00:21Z",
-    "posts": 3,
-    "cadence": 505.1,
-    "hn": [
-      {
-        "created_at": "2026-02-20T16:13:32Z",
-        "title": "No Skill. No Taste",
-        "url": "https://blog.kinglycrow.com/no-skill-no-taste/",
-        "points": 203,
-        "comments": 208,
-        "id": "47089907"
-      }
-    ]
-  },
-  {
     "url": "https://blog.klungo.no",
     "title": "Daniel Skogly's blog",
     "desc": "Extremely sporadic articles on life and technology",
@@ -7929,6 +7908,7 @@
   },
   {
     "url": "https://blog.nick.burns.io",
+    "title": "Nick Burns",
     "tags": [
       "art"
     ],
@@ -9594,7 +9574,7 @@
   {
     "url": "https://boston.conman.org",
     "title": "The Boston Diaries",
-    "desc": "Proportional fonts for coding? No thank you",
+    "desc": "The online journal of Sean Conner.",
     "keywords": "programming, propotional fonts for coding, alien way of thinking",
     "tags": [
       "security"
@@ -11640,6 +11620,7 @@
   },
   {
     "url": "https://dimitarsimeonov.com",
+    "title": "Dimitar Simeonov",
     "tags": [
       "phil",
       "life"
@@ -16688,10 +16669,6 @@
     ]
   },
   {
-    "url": "https://gist.aviperl.me",
-    "about": "https://gist.aviperl.me/about"
-  },
-  {
     "url": "https://italianpoetry.it",
     "title": "Italian Poetry",
     "desc": "Interactive Italian Poetry, for English speakers",
@@ -17831,6 +17808,7 @@
   },
   {
     "url": "https://icinganalysis.github.io",
+    "title": "Blast from the Past: NACA Icing Publications",
     "tags": [
       "ml",
       "hardware"
@@ -21722,14 +21700,6 @@
     "x": "https://x.com/lucalanziani"
   },
   {
-    "url": "https://larata.media",
-    "title": "Larata Media •",
-    "feed": "https://larata.media/feed",
-    "active_at": "2026-05-06T09:06:17Z",
-    "posts": 10,
-    "cadence": 0
-  },
-  {
     "url": "https://lasselaursen.com",
     "title": "Lasse Laursen – Lasse Laursen's project portfolio and development blog.",
     "tags": [
@@ -23590,6 +23560,7 @@
   },
   {
     "url": "https://mattkeeter.com",
+    "title": "Matt Keeter",
     "tags": [
       "hacking",
       "micro"
@@ -25529,14 +25500,13 @@
     ]
   },
   {
-    "url": "https://murat.bio",
+    "url": "https://muratc.com",
     "title": "Murat Çileli",
     "desc": "Software developer with experience in PHP, Laravel, Symfony, and other programming languages.",
     "tags": [
       "hacking"
     ],
     "city": "Istanbul, TR",
-    "feed": "https://murat.bio/index.xml",
     "github": "https://github.com/murat-cileli"
   },
   {
@@ -27429,6 +27399,7 @@
   },
   {
     "url": "https://objective.st",
+    "title": "Objective-Smalltalk",
     "tags": [
       "hacking"
     ],
@@ -27986,24 +27957,6 @@
         "points": 10,
         "comments": 2,
         "id": "13156524"
-      }
-    ]
-  },
-  {
-    "url": "https://overthinkingmoney.com",
-    "title": "Overthinking Money - Personal finance, entrepreneurship, and economics",
-    "desc": "Personal finance, entrepreneurship, and economics",
-    "tags": [
-      "econ"
-    ],
-    "hn": [
-      {
-        "created_at": "2023-11-21T16:02:37Z",
-        "title": "What's the Best City for Techies in 2024?",
-        "url": "https://overthinkingmoney.com/2023/11/21/best-city-for-techies-in-2024/",
-        "points": 35,
-        "comments": 86,
-        "id": "38365465"
       }
     ]
   },
@@ -30636,13 +30589,13 @@
     ]
   },
   {
-    "url": "https://raduzaharia.medium.com",
+    "url": "https://blog.raduzaharia.com",
     "title": "Radu Zaharia",
     "desc": "Read writing from Radu Zaharia on Medium. Still planning that trip to the Moon. Every day, Radu Zaharia and thousands of other voices read, write, and share important stories on Medium.",
     "tags": [
       "ml"
     ],
-    "feed": "https://raduzaharia.medium.com/feed",
+    "feed": "https://blog.raduzaharia.com/feed",
     "active_at": "2026-10-01T09:57:58Z",
     "posts": 10,
     "cadence": 25.1
@@ -35138,26 +35091,6 @@
     ]
   },
   {
-    "url": "https://tbolt.space",
-    "title": "tbolt - UI Design & Programming",
-    "desc": "This is tbolt's weblog about ui design, computer programming, and other related topics",
-    "tags": [
-      "hacking"
-    ],
-    "about": "https://tbolt.space/about",
-    "feed": "https://tbolt.space/feed",
-    "hn": [
-      {
-        "created_at": "2024-06-21T01:12:53Z",
-        "title": "Thoughts on desktop operating systems",
-        "url": "https://tbolt.space/2024/6/20/desktop-operating-systems-2024",
-        "points": 24,
-        "comments": 73,
-        "id": "40745200"
-      }
-    ]
-  },
-  {
     "url": "https://tderflinger.com",
     "title": "Thoughts by Thomas Derflinger",
     "desc": "My name is Thomas Derflinger, I'm a freelance web programmer, and this is my blog. I write about a lot of things, but mostly web programming, DevOps, VR, and IoT.",
@@ -36956,6 +36889,7 @@
   },
   {
     "url": "https://umarniz.com",
+    "title": "Umar Nizamani",
     "tags": [
       "hacking"
     ],
@@ -38236,6 +38170,7 @@
   },
   {
     "url": "https://wheybags.com",
+    "title": "wheybags' personal blog",
     "tags": [
       "hacking"
     ],
@@ -39527,6 +39462,7 @@
   },
   {
     "url": "https://yannesposito.com",
+    "title": "Yann Esposito",
     "desc": "Most recent articles",
     "tags": [
       "apps"
@@ -39815,14 +39751,6 @@
         "id": "36665765"
       }
     ]
-  },
-  {
-    "url": "https://zachnielsen.org",
-    "title": "Zach Nielsen's Blog",
-    "feed": "https://zachnielsen.org/index.xml",
-    "active_at": "2026-02-21T00:00:00Z",
-    "posts": 131,
-    "cadence": 9.5
   },
   {
     "url": "https://zackproser.com",
@@ -41139,6 +41067,7 @@
   },
   {
     "url": "https://benbyford.com",
+    "title": "Ben Byford",
     "desc": "Portfolio and musings of Ben Byford. Podcaster of Machine Ethics and Ethical by Design Artificial Intelligence consultant. Computer games and web designer.",
     "tags": [
       "hacking"
@@ -46501,65 +46430,6 @@
     ]
   },
   {
-    "url": "https://bookofjoe.com",
-    "title": "bookofjoe",
-    "desc": "World's most popular blogging anesthesiologist.",
-    "tags": [
-      "phil"
-    ],
-    "feed": "https://www.bookofjoe.com/index.rdf",
-    "hn": [
-      {
-        "created_at": "2019-04-19T16:25:37Z",
-        "title": "1980 Atari 800 ad: “It will never become obsolete”",
-        "url": "https://www.bookofjoe.com/2014/07/1980-atari-800-ad-it-will-never-become-obsolete.html",
-        "points": 148,
-        "comments": 175,
-        "id": "19700803"
-      },
-      {
-        "created_at": "2019-03-07T22:35:01Z",
-        "title": "Why do old books smell? [video]",
-        "url": "https://www.bookofjoe.com/2019/03/why-do-old-books-smell.html",
-        "points": 79,
-        "comments": 17,
-        "id": "19333277"
-      },
-      {
-        "created_at": "2025-06-14T14:53:32Z",
-        "title": "Tetrachromatic Vision",
-        "url": "https://www.bookofjoe.com/2025/05/my-entry-32.html",
-        "points": 47,
-        "comments": 38,
-        "id": "44276765"
-      },
-      {
-        "created_at": "2023-07-16T20:19:07Z",
-        "title": "Japan's 'Evaporated People'",
-        "url": "https://www.bookofjoe.com/2023/07/japans-evaporated-people.html",
-        "points": 29,
-        "comments": 14,
-        "id": "36751031"
-      },
-      {
-        "created_at": "2025-07-02T13:48:11Z",
-        "title": "\"Swiss Cheese\" Failure Model",
-        "url": "https://www.bookofjoe.com/2025/07/swiss-cheese-failure-model.html",
-        "points": 19,
-        "comments": 10,
-        "id": "44443695"
-      },
-      {
-        "created_at": "2023-11-04T15:56:21Z",
-        "title": "Michael Moore was once the youngest elected official in the U.S.",
-        "url": "https://www.bookofjoe.com/2011/09/michael-moore-was-once-the-youngest-elected-official-in-the-us.html",
-        "points": 2,
-        "comments": 8,
-        "id": "38142213"
-      }
-    ]
-  },
-  {
     "url": "https://leonid.shevtsov.me",
     "title": "Leonid Shevtsov - software architect and blogger",
     "desc": "🇺🇦 Ukrainian. Systems architect at Railsware. Open source enthusiast. Blog, talk, projects list. Ласкаво прошу!",
@@ -50595,6 +50465,7 @@
   {
     "url": "https://bookofjoe2.blogspot.com",
     "title": "bookofjoe",
+    "desc": "World's most popular blogging anesthesiologist.",
     "tags": [
       "micro"
     ],
@@ -52931,6 +52802,7 @@
   },
   {
     "url": "https://daniellowengrub.com",
+    "title": "Daniel's Blog",
     "tags": [
       "ml"
     ],
@@ -56715,6 +56587,7 @@
   },
   {
     "url": "https://hakon.gylterud.net",
+    "title": "Håkon Robbestad Gylterud",
     "tags": [
       "log"
     ],
@@ -59249,6 +59122,7 @@
   },
   {
     "url": "https://jeremymaslanko.com",
+    "title": "Jeremy Maslanko",
     "tags": [
       "blogging"
     ],
@@ -61320,6 +61194,7 @@
   },
   {
     "url": "https://layfellow.net",
+    "title": "Marco Bravo Mejías",
     "desc": "Homepage of Marco Bravo Mejías, a systems engineer and IT professional specializing in DevOps",
     "tags": [
       "blogging",
@@ -61561,6 +61436,7 @@
   },
   {
     "url": "https://ljubomirj.github.io",
+    "title": "Ljubomir Josifovski",
     "tags": [
       "hacking",
       "micro"
@@ -63745,6 +63621,7 @@
   },
   {
     "url": "https://mfasold.net",
+    "title": "Marios Fasold",
     "desc": "This is the personal website of Mario Fasold",
     "tags": [
       "links"
@@ -64909,6 +64786,7 @@
   },
   {
     "url": "https://neilchen.co",
+    "title": "Neil Chen",
     "tags": [
       "hardware"
     ],
@@ -66771,6 +66649,7 @@
   },
   {
     "url": "https://pyjarrett.github.io",
+    "title": "pyj's blog",
     "tags": [
       "hacking",
       "micro"
@@ -67182,6 +67061,7 @@
   },
   {
     "url": "https://raulnegron.me",
+    "title": "Raúl Negrón-Otero's Blog",
     "tags": [
       "indieweb",
       "gaming"
@@ -67926,7 +67806,7 @@
   },
   {
     "url": "https://rolisz.com",
-    "title": "Unlocking value from text with large language models - Roland Szabó",
+    "title": "Roland Szabó",
     "desc": "All the text documents your organization has collected have untapped potential. Using natural language processing, machine learning and large language models (LLM), I can help unlock it. With tools such as GPT4 or Mistral, you can see results in less than a month. Get in touch to learn how I can hel",
     "tags": [
       "ai",
@@ -68180,6 +68060,7 @@
   },
   {
     "url": "https://rxjourney.net",
+    "title": "Chistev",
     "desc": "The Journey of a Pharmacist",
     "tags": [
       "phil"
@@ -68645,6 +68526,7 @@
   },
   {
     "url": "https://saint-angels.github.io",
+    "title": "withteeth.fun",
     "desc": "sinking my teeth into",
     "tags": [
       "gaming"
@@ -69889,29 +69771,6 @@
     "x": "https://x.com/rubanlah"
   },
   {
-    "url": "https://skyfall.dev",
-    "title": "Home - Mahad Kalam",
-    "desc": "Mahad Kalam (@skyfall)'s personal website. I ramble about Rust, TypeScript, web dev, and more!",
-    "tags": [
-      "hacking",
-      "econ"
-    ],
-    "feed": "https://skyfall.dev/rss.xml",
-    "active_at": "2026-02-13T00:00:00Z",
-    "posts": 9,
-    "cadence": 35.6,
-    "hn": [
-      {
-        "created_at": "2025-09-18T01:37:11Z",
-        "title": "Slack has raised our charges by $195k per year",
-        "url": "https://skyfall.dev/posts/slack",
-        "points": 3406,
-        "comments": 1470,
-        "id": "45283887"
-      }
-    ]
-  },
-  {
     "url": "https://skz.dev",
     "title": "Sasha Kuznetsov",
     "desc": "Personal site of Sasha Kuznetsov - software engineer, physicist, and hacker.",
@@ -70703,6 +70562,7 @@
   },
   {
     "url": "https://swerdlow.dev",
+    "title": "Ben Swerdlow",
     "tags": [
       "hacking"
     ],
@@ -77485,6 +77345,7 @@
   },
   {
     "url": "https://fabiensanglard.net",
+    "title": "Fabien Sanglard",
     "tags": [
       "micro",
       "hacking"
@@ -79500,7 +79361,7 @@
   {
     "url": "https://apenwarr.ca",
     "title": "apenwarr",
-    "desc": "Happy July 4th! For those of us around the world contemplating independence, it's a good day to think about how we came to rely on expensiv...",
+    "desc": "Avery Pennarun's blog on software, networks, and startups.",
     "tags": [
       "software"
     ],
@@ -81053,7 +80914,7 @@
   {
     "url": "https://johndcook.com",
     "title": "John D. Cook",
-    "desc": "Companies come to us for help data analysis and data privacy. Clients have included Amazon, Google, Microsoft, law firms, start-ups, and smaller businesses.",
+    "desc": "John D. Cook on applied mathematics, statistics, and computing.",
     "tags": [
       "ml"
     ],
@@ -86533,6 +86394,7 @@
   },
   {
     "url": "https://seangoedecke.com",
+    "title": "Sean Goedecke",
     "desc": "Sean Goedecke's personal blog",
     "tags": [
       "ai",
@@ -109701,6 +109563,7 @@
   },
   {
     "url": "https://yurichev.com",
+    "title": "Dennis Yurichev",
     "tags": [
       "hacking",
       "security"
@@ -110093,6 +109956,7 @@
   {
     "url": "https://what-if.xkcd.com",
     "title": "What If?",
+    "desc": "Serious scientific answers to absurd hypothetical questions, by Randall Munroe.",
     "tags": [
       "micro"
     ],
@@ -114213,8 +114077,8 @@
   },
   {
     "url": "https://rifters.com",
-    "title": "Echopraxia",
-    "desc": "A webpage for new Peter Watts' novel.",
+    "title": "Peter Watts",
+    "desc": "The site of Peter Watts, science fiction author.",
     "keywords": "science fiction, echopraxia, blindsight, peter watts",
     "tags": [
       "phil"
@@ -118022,6 +117886,7 @@
   },
   {
     "url": "https://maplant.com",
+    "title": "Matthew Plant's Blog",
     "tags": [
       "pl",
       "hacking"
@@ -118885,7 +118750,7 @@
   {
     "url": "https://blog.demofox.org",
     "title": "The blog at the bottom of the sea « Programming, Graphics, Gamedev, Exotic Computation, Audio Synthesis",
-    "desc": "Most Recent Posts:2026-07-01 What To Learn To Be A Real Time Graphics Programmer2026-05-19 My Professional Motivations, Qualifications, and Role Preferences2025-10-05 Using Information Entropy To Make Choices / Choose Experiments2025-08-16 Derivatives, Gradients, Jacobians and Hessians – Oh My!2025-",
+    "desc": "Programming, graphics, gamedev, exotic computation, and audio synthesis.",
     "tags": [
       "ml"
     ],
@@ -123696,7 +123561,7 @@
   {
     "url": "https://brettterpstra.com",
     "title": "BrettTerpstra.com",
-    "desc": "Welcome to The Lab. site.announcement.text",
+    "desc": "Brett Terpstra on Mac automation, Markdown, and scripting.",
     "tags": [
       "apps"
     ],
@@ -131604,6 +131469,7 @@
   },
   {
     "url": "https://www.da.vidbuchanan.co.uk/blog",
+    "title": "David Buchanan's Blog",
     "tags": [
       "linux"
     ],
@@ -132748,6 +132614,7 @@
   },
   {
     "url": "https://claytonwramsey.com/blog",
+    "title": "Clayton Ramsey",
     "desc": "My blog.",
     "tags": [
       "ml"
@@ -135469,7 +135336,7 @@
   {
     "url": "https://balintreczey.hu/blog",
     "title": "Obsessed with reality | Bálint's blog about some of the important things in the Universe",
-    "desc": "Well, you are right, you can't. At least not directly. This is well documented in many projects relying on interposing binaries, like faketime. But what if we could write something that would take a static binary, replace at least the direct syscalls with ones going through libc and load it with the",
+    "desc": "Bálint's blog about some of the important things in the Universe.",
     "tags": [
       "hacking"
     ],
@@ -143871,6 +143738,7 @@
   },
   {
     "url": "https://stevenscrawls.com",
+    "title": "Steven Scrawls",
     "tags": [
       "life"
     ],
@@ -147111,6 +146979,7 @@
   },
   {
     "url": "https://www.tropianhs.com/blog-dsnat",
+    "title": "Antonio Tropiano",
     "desc": "Personal Page",
     "tags": [
       "week"
@@ -155111,7 +154980,7 @@
   {
     "url": "https://akrabat.com",
     "title": "Rob Allen – Pragmatism in today's world",
-    "desc": "An article by Rob Allen",
+    "desc": "Rob Allen on PHP, web development, and photography.",
     "tags": [
       "devtools"
     ],
@@ -157519,71 +157388,6 @@
     ]
   },
   {
-    "url": "https://www.saminiir.com",
-    "title": "saminiir's hacker blog",
-    "desc": "Yet Another Hacker Blog (YAHB). UNIX, Networking, Self-Improvement.",
-    "tags": [
-      "homelab"
-    ],
-    "city": "Helsinki, FI",
-    "feed": "https://www.saminiir.com/feed.xml",
-    "active_at": "2018-10-16T10:00:00Z",
-    "posts": 10,
-    "cadence": 40.4,
-    "github": "https://github.com/saminiir",
-    "x": "https://x.com/saminiir",
-    "hn": [
-      {
-        "created_at": "2021-06-27T18:55:29Z",
-        "title": "Let's code a TCP/IP stack (2016)",
-        "url": "https://www.saminiir.com/lets-code-tcp-ip-stack-1-ethernet-arp/",
-        "points": 440,
-        "comments": 49,
-        "id": "27654182"
-      },
-      {
-        "created_at": "2017-07-05T10:17:54Z",
-        "title": "Let's Code a TCP/IP Stack: TCP Retransmission",
-        "url": "http://www.saminiir.com/lets-code-tcp-ip-stack-5-tcp-retransmission/",
-        "points": 385,
-        "comments": 30,
-        "id": "14701199"
-      },
-      {
-        "created_at": "2016-03-06T16:16:46Z",
-        "title": "Let's code a TCP/IP stack, 1: Ethernet and ARP",
-        "url": "http://www.saminiir.com/lets-code-tcp-ip-stack-1-ethernet-arp",
-        "points": 322,
-        "comments": 49,
-        "id": "11234229"
-      },
-      {
-        "created_at": "2025-03-04T03:55:00Z",
-        "title": "Let’s code a TCP/IP stack, 1: Ethernet and ARP (2016)",
-        "url": "https://www.saminiir.com/lets-code-tcp-ip-stack-1-ethernet-arp/",
-        "points": 309,
-        "comments": 26,
-        "id": "43250093"
-      },
-      {
-        "created_at": "2018-06-15T00:20:10Z",
-        "title": "Let's code a TCP/IP stack, 1: Ethernet & ARP (2016)",
-        "url": "http://www.saminiir.com/lets-code-tcp-ip-stack-1-ethernet-arp/",
-        "points": 287,
-        "comments": 47,
-        "id": "17316487"
-      },
-      {
-        "created_at": "2022-09-26T05:26:58Z",
-        "title": "Gems from the man page trenches (2016)",
-        "url": "https://www.saminiir.com/gems-from-man-page-trenches/",
-        "points": 62,
-        "comments": 25,
-        "id": "32979723"
-      }
-    ]
-  },
-  {
     "url": "https://iafisher.com/blog",
     "title": "Blog | Ian Fisher",
     "tags": [
@@ -158078,12 +157882,12 @@
     ]
   },
   {
-    "url": "https://www.ashedryden.com",
-    "title": "Articles | ashe dryden",
+    "url": "https://ashedryden.com",
+    "title": "ashe dryden",
     "tags": [
       "econ"
     ],
-    "feed": "https://www.ashedryden.com/rss.xml",
+    "feed": "https://ashedryden.com/rss.xml",
     "active_at": "2016-12-05T16:53:13Z",
     "posts": 10,
     "cadence": 103.8,
@@ -165118,7 +164922,7 @@
   },
   {
     "url": "https://dylanbeattie.net/blog",
-    "title": "blog : dylanbeattie.net",
+    "title": "Dylan Beattie",
     "desc": "An article from dylanbeattie.net",
     "tags": [
       "software"
@@ -165844,6 +165648,7 @@
   },
   {
     "url": "https://blog.infected.systems/posts",
+    "title": "Alex Haydock",
     "tags": [
       "homelab",
       "linux"
@@ -169016,7 +168821,7 @@
   },
   {
     "url": "https://lewiscampbell.tech/blog",
-    "desc": "Lewis Campbell's Blog",
+    "title": "Lewis Campbell's Blog",
     "tags": [
       "software"
     ],
@@ -170872,6 +170677,7 @@
   },
   {
     "url": "https://sgt.hootr.club/molten-matter",
+    "title": "steen's burrow",
     "tags": [
       "pl"
     ],
@@ -173549,7 +173355,7 @@
   {
     "url": "https://pointieststick.com",
     "title": "Adventures in Linux and KDE",
-    "desc": "Below is a brief look at recent changes in the KDE projects I work on and follow!",
+    "desc": "Nate Graham on KDE and desktop Linux.",
     "tags": [
       "apps"
     ],
@@ -179995,6 +179801,7 @@
   },
   {
     "url": "https://arialdomartini.github.io",
+    "title": "Arialdo on Code",
     "desc": "Random thoughts about programming",
     "tags": [
       "pl",
@@ -182021,14 +181828,6 @@
     ]
   },
   {
-    "url": "https://unstory.eu",
-    "title": "unstory",
-    "desc": "If this is the solution, I want my problem back. Length is not depth.",
-    "tags": [
-      "ml"
-    ]
-  },
-  {
     "url": "https://ville.saalo.moi",
     "title": "Ville Saalo, moi! 👋",
     "desc": "Interested in tech, reading, LEGO, and some such random stuff. (\"moi\": Finnish for \"hi\", \"hello\")",
@@ -183977,8 +183776,8 @@
     "x": "https://x.com/jose_naranja"
   },
   {
-    "url": "https://karagila.org/blog.html",
-    "title": "Blog Archive | Asaf Karagila",
+    "url": "https://karagila.org",
+    "title": "Asaf Karagila",
     "tags": [
       "ml"
     ],
@@ -185107,7 +184906,7 @@
     "cadence": 7
   },
   {
-    "url": "https://shepelavy.com/blog",
+    "url": "https://shepelavy.com",
     "title": ":: Dan Shepelavy :: | this, that, and also, etc ::",
     "feed": "https://shepelavy.com/blog/feed/",
     "active_at": "2026-07-21T21:26:09Z",
@@ -186910,7 +186709,7 @@
   {
     "url": "https://aaugh.com/wordpress",
     "title": "The AAUGH Blog – for Peanuts book news and views",
-    "desc": "Just added to the AAUGH.com Reference Library is this volume that my daughter and wife (two separate people, let me be clear) found at Kinokuniya, a chain selling Japanese books at eighteen US locations. This paperback, which bears no English title as some Japanese books do, has a title that transla",
+    "desc": "News and views on Peanuts books.",
     "tags": [
       "books",
       "art",
@@ -188379,7 +188178,7 @@
   {
     "url": "https://austinkleon.com",
     "title": "Austin Kleon",
-    "desc": "My long-awaited followup to the Steal Like an Artist trilogy is in bookstores today!",
+    "desc": "Austin Kleon, a writer who draws.",
     "tags": [
       "books"
     ],
@@ -192211,19 +192010,6 @@
     "mastodon": "https://toot.cafe/@calumryan"
   },
   {
-    "url": "https://carolpetersaddisoncounty.blogspot.com",
-    "title": "Addison County",
-    "tags": [
-      "micro",
-      "outdoors",
-      "lit"
-    ],
-    "feed": "https://carolpetersaddisoncounty.blogspot.com/feeds/posts/default",
-    "active_at": "2026-04-09T11:21:00Z",
-    "posts": 25,
-    "cadence": 9
-  },
-  {
     "url": "https://caterina.net",
     "title": "Caterina.net",
     "tags": [
@@ -192621,7 +192407,7 @@
   {
     "url": "https://christopherlbennett.wordpress.com",
     "title": "Christopher L. Bennett: Written Worlds – An author's journal",
-    "desc": "- Now through July 31: Get 60% off on Tangent Knights 1: Caprice of Fate! - Support me on Patreon and get exclusive fiction and reviews! Options include free trial periods, monthly subscriptions for a low, low, price, or purchase of individual short stories, fiction collections, and review series..",
+    "desc": "The journal of Christopher L. Bennett, science fiction author.",
     "tags": [
       "books"
     ],
@@ -193422,6 +193208,7 @@
   },
   {
     "url": "https://curtismchale.ca",
+    "title": "Curtis McHale",
     "tags": [
       "books"
     ],
@@ -193607,6 +193394,7 @@
   },
   {
     "url": "https://dancohen.org/blog",
+    "title": "Dan Cohen",
     "tags": [
       "phil"
     ],
@@ -194609,7 +194397,7 @@
   {
     "url": "https://davidjgoodwin.com/blog",
     "title": "Blog - David J. Goodwin",
-    "desc": "Home / Blog The Empty Chair By David J. Goodwin | July 5, 2023 This past spring, I traveled to London for the very first time. I approached the trip not as a getaway or a vacation but as a pilgrimage to the epicenter of the English-speaking world. For a…",
+    "desc": "David J. Goodwin, author.",
     "tags": [
       "books"
     ],
@@ -195656,18 +195444,6 @@
     ]
   },
   {
-    "url": "https://ericwbailey.design/published",
-    "title": "Writing – Eric Bailey",
-    "desc": "Accessibility advocate, writer, developer, and speaker",
-    "tags": [
-      "links"
-    ],
-    "feed": "https://ericwbailey.design/feed/feed.xml",
-    "active_at": "2026-08-04T00:00:00Z",
-    "posts": 192,
-    "cadence": 14
-  },
-  {
     "url": "https://enchantedprose.com",
     "title": "Enchanted Prose ← A blog for beautiful fiction, memoirs, inspiration.",
     "desc": "A blog for beautiful fiction, memoirs, inspiration.",
@@ -196134,7 +195910,7 @@
   {
     "url": "https://foragerchef.com",
     "title": "Forager Chef",
-    "desc": "Wild Food Tutorials, Recipes and Techniques from Chef Alan Bergo Recent Posts Foraging Tutorials Recipes by Mushroom Type Spring Favorites Seasonal Ramps / Wild Leeks Nettles Morels Wild Fruit Meat and Game Offal and Organ Meats Recently Updated",
+    "desc": "Wild food tutorials, recipes, and techniques from chef Alan Bergo.",
     "tags": [
       "food"
     ],
@@ -196159,7 +195935,7 @@
   {
     "url": "https://fossilhuntress.blogspot.com",
     "title": "FOSSIL HUNTRESS",
-    "desc": "Top Paleontology Blogs 2026 ARCHEA Best Science Podcasts 2026 Fossil Huntress The Next David Attenborough Palaeontology Dead Sexy Science / Ansnaq",
+    "desc": "Fossils, paleontology, and natural history.",
     "tags": [
       "lit"
     ],
@@ -197238,6 +197014,7 @@
   },
   {
     "url": "https://hans.gerwitz.com",
+    "title": "Hans Gerwitz",
     "desc": "Personal web site of Hans Gerwitz. Since 1994.",
     "tags": [
       "log"
@@ -197897,7 +197674,7 @@
   },
   {
     "url": "https://ibuildit.ca/blog",
-    "title": "Blog Index - IBUILDIT.CA",
+    "title": "IBUILDIT.CA",
     "desc": "hey",
     "tags": [
       "art",
@@ -200658,7 +200435,7 @@
   },
   {
     "url": "https://lambdacreate.com",
-    "title": "Zen and the art of Digicams - ((lambda (x) (create x)) '(knowledge))",
+    "title": "lambdacreate",
     "desc": "Living with the Canon PowerShot G5",
     "tags": [
       "devtools"
@@ -201132,7 +200909,7 @@
     "x": "https://x.com/lordbnkers"
   },
   {
-    "url": "https://lincolnmullen.com/blog",
+    "url": "https://lincolnmullen.com",
     "title": "Blog | Lincoln Mullen",
     "desc": "Lincoln Mullen is a historian of American religion and the nineteenth-century United States.",
     "tags": [
@@ -201447,6 +201224,7 @@
   },
   {
     "url": "https://lizduckchong.com/blog.html",
+    "title": "liz duck-chong",
     "tags": [
       "art"
     ],
@@ -201689,19 +201467,6 @@
       "links"
     ],
     "feed": "https://lucamarx.com/blog/rss.xml"
-  },
-  {
-    "url": "https://maerk.xyz/blog",
-    "title": "Blog | maerk.xyz",
-    "keywords": "maerk,blog,arcade,candy cab,video games,gaming,art,street fighter, third strike, shmups",
-    "tags": [
-      "micro"
-    ],
-    "about": "https://maerk.xyz/about/",
-    "feed": "https://maerk.xyz/index.xml",
-    "active_at": "2026-07-23T00:00:00Z",
-    "posts": 89,
-    "cadence": 9
   },
   {
     "url": "https://magforum.wordpress.com",
@@ -203610,6 +203375,7 @@
   },
   {
     "url": "https://notes.annagoss.co",
+    "title": "Anna Goss",
     "desc": "Anna Goss, service designer",
     "tags": [
       "week"
@@ -208046,7 +207812,7 @@
   {
     "url": "https://slimemoldtimemold.com",
     "title": "SLIME MOLD TIME MOLD – Mad Science Blogging",
-    "desc": "2026 (08/05) - A Stupid Idea for AI Alignment We Came up with by Looking at the List of Specification Gaming Behaviours (07/31) - Links for July 2026 (07/21) - Homework for SMTM-6941: Lithium Problem Sets (07/13) - You Can Discover the Drives (06/29) - Links for June 2026 (05/31) - Links for May 202",
+    "desc": "Mad science blogging.",
     "tags": [
       "phil"
     ],
@@ -211030,14 +210796,6 @@
     "cadence": 6.8
   },
   {
-    "url": "https://timhalesblog.blogspot.com",
-    "title": "Grafenwalde - Eine Kleinbahn in Thüringen",
-    "feed": "https://timhalesblog.blogspot.com/feeds/posts/default",
-    "active_at": "2026-03-30T19:43:00Z",
-    "posts": 10,
-    "cadence": 23.8
-  },
-  {
     "url": "https://timesflowstemmed.com",
     "title": "Time's Flow Stemmed – Reading Wildly",
     "desc": "Reading Wildly",
@@ -212631,18 +212389,6 @@
     "x": "https://x.com/adamynyrardd"
   },
   {
-    "url": "https://www.analogue.gg",
-    "title": "Kevin's dent in the internet",
-    "desc": "The regularly incoherent musings of another man on the internet",
-    "tags": [
-      "micro"
-    ],
-    "feed": "https://www.analogue.gg/rss/",
-    "active_at": "2026-03-01T09:14:19Z",
-    "posts": 15,
-    "cadence": 6.2
-  },
-  {
     "url": "https://www.amygoodchild.com/blog",
     "title": "Blog — Amy Goodchild",
     "tags": [
@@ -213038,7 +212784,7 @@
   {
     "url": "https://www.andyhinesight.com/blog",
     "title": "Blog | Hinesight....for Foresight",
-    "desc": "Search by Category Search",
+    "desc": "Andy Hines on foresight and futures studies.",
     "tags": [
       "phil",
       "econ"
@@ -213619,6 +213365,7 @@
   },
   {
     "url": "https://www.cassey.dev/blog",
+    "title": "Cassey Lottman",
     "desc": "One person is typing.",
     "tags": [
       "life"
@@ -214292,7 +214039,7 @@
     "cadence": 8.2
   },
   {
-    "url": "https://www.danielsroka.com/blog",
+    "url": "https://www.danielsroka.com",
     "title": "Daniel Sroka Open Studio",
     "desc": "I am a fine art nature photographer, and these are my reflections on making art: the inspiration, the process, and the business.",
     "tags": [
@@ -214589,7 +214336,7 @@
   {
     "url": "https://www.davidbordwell.net/blog",
     "title": "Observations on film art",
-    "desc": "Kristin here: David’s passing was well over two years ago, and not surprisingly various tributes continue to appear. Film series, collections of essays by his colleagues and friends, many of whom he never met but whose lives were touched by him, and even the naming of institutions for him and me. (O",
+    "desc": "Kristin Thompson and David Bordwell on film art and film history.",
     "tags": [
       "film"
     ],
@@ -214924,8 +214671,8 @@
   },
   {
     "url": "https://www.edwardseckerson.biz/blog",
-    "title": "Blog | Edward Seckerson",
-    "desc": "Something extraordinary is happening in Leicester. The newly opened Curve Theatre - so high-tec, high-spec that it appears somehow to have \"materialised\" rather",
+    "title": "Edward Seckerson",
+    "desc": "Edward Seckerson on classical music, opera, and musical theatre.",
     "tags": [
       "music"
     ],
@@ -215644,7 +215391,7 @@
   {
     "url": "https://www.ianvisits.co.uk/articles",
     "title": "ianVisits",
-    "desc": "Today’s London news round-up:",
+    "desc": "London news, transport, history, and events.",
     "tags": [
       "uk"
     ],
@@ -216601,6 +216348,7 @@
   },
   {
     "url": "https://www.lambdalatitudinarians.org",
+    "title": "λ Latitudinarians",
     "desc": "Nathan Contino's personal website and blog, Lambda Latitudinarians.",
     "keywords": "lambda, latitudinarians, disquisitions, adventure, blog, nathan contino, adventure blog, nathan, contino, nathan contino",
     "tags": [
@@ -216974,7 +216722,7 @@
   {
     "url": "https://www.montydon.com/tips-and-advice",
     "title": "Tips and Advice — Monty Don",
-    "desc": "Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo. Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit, sed quia",
+    "desc": "Monty Don's monthly gardening tips and advice.",
     "tags": [
       "outdoors"
     ],
@@ -217669,18 +217417,6 @@
     "cadence": 88.1
   },
   {
-    "url": "https://www.ratcatcher.org/page/1",
-    "title": "Ratcatcher",
-    "desc": "The latest entries posted on Ratcatcher",
-    "tags": [
-      "log"
-    ],
-    "feed": "https://www.ratcatcher.org/feed.rss",
-    "active_at": "2025-01-08T02:56:42Z",
-    "posts": 22,
-    "cadence": 12
-  },
-  {
     "url": "https://www.progressiveruin.com",
     "title": "Mike Sterling's Progressive Ruin – Built Pinto tough since 1969",
     "tags": [
@@ -217785,7 +217521,7 @@
   {
     "url": "https://www.richardherring.com/warmingup",
     "title": "Warming Up - Richard Herring",
-    "desc": "8647/21566We had hoped we'd get a couple more months with her and I really didn't want this to happen when I was away (though I said my goodbyes before I left), but Wolfie left us yesterday.",
+    "desc": "Richard Herring's daily blog.",
     "keywords": "hello,want,wolfie,yesterday,happened,friend,obviously,podcast,edinburgh,podcasts",
     "tags": [
       "log"
@@ -220203,6 +219939,7 @@
   },
   {
     "url": "https://thebignewsletter.com",
+    "title": "BIG by Matt Stoller",
     "tags": [
       "econ"
     ],
@@ -220659,6 +220396,7 @@
   },
   {
     "url": "https://minnie.tuhs.org",
+    "title": "Warren's Personal Server",
     "tags": [
       "linux"
     ],
@@ -220914,6 +220652,7 @@
   },
   {
     "url": "https://spinellis.gr",
+    "title": "Diomidis Spinellis",
     "tags": [
       "linux"
     ],
@@ -221338,6 +221077,7 @@
   },
   {
     "url": "https://blog.izissise.net",
+    "title": "Hugues Blog",
     "tags": [
       "devtools",
       "homelab",
@@ -221571,11 +221311,12 @@
     ]
   },
   {
-    "url": "https://atlasminor.com/journal",
+    "url": "https://www.jamesreeves.co/notebook",
+    "title": "James A. Reeves",
     "tags": [
       "lit"
     ],
-    "feed": "https://atlasminor.com/feed",
+    "feed": "https://www.jamesreeves.co/rss",
     "active_at": "2026-12-25T04:00:34Z",
     "posts": 21,
     "cadence": 6.6
@@ -221717,6 +221458,7 @@
   },
   {
     "url": "https://fiftyfootshadows.net",
+    "title": "fiftyfootshadows",
     "tags": [
       "outdoors",
       "life"
@@ -221765,6 +221507,7 @@
   },
   {
     "url": "https://mysteryfile.com/blog",
+    "title": "Mystery*File",
     "tags": [
       "books"
     ],
@@ -221775,6 +221518,7 @@
   },
   {
     "url": "https://notoneoffbritishisms.com",
+    "title": "Not One-Off Britishisms",
     "tags": [
       "lit"
     ],
@@ -224197,18 +223941,6 @@
     ]
   },
   {
-    "url": "https://alexx.fyi",
-    "title": "Alexx.fyi",
-    "desc": "Hi! 👋 I’m Alex, a writer from the Netherlands. I write about movies 🍿, TV 📺, games 🎮, books 📚, LEGO 🧱 and tech 💻. Mostly things that make me happy. You can also follow me on Threads.",
-    "tags": [
-      "blogging"
-    ],
-    "feed": "https://alexx.fyi/posts_feed",
-    "active_at": "2026-07-20T13:34:00Z",
-    "posts": 5,
-    "cadence": 2
-  },
-  {
     "url": "https://alieniloquy.bearblog.dev",
     "title": "alieniloquy",
     "desc": "I'm Sam. I'm left handed, and a Sagittarius. I enjoy photography, writing, knitting, and getting lost in music, literature, or art. I'm here to try and recla...",
@@ -224456,6 +224188,7 @@
   },
   {
     "url": "https://alvaromontoro.com",
+    "title": "Alvaro Montoro",
     "desc": "Home page at Alvaro Montoro's Personal Website.",
     "keywords": "alvaro montoro,alvaro,montoro,home site,personal site,home,Home",
     "tags": [
@@ -227311,6 +227044,7 @@
   },
   {
     "url": "https://baersbioblog.de",
+    "title": "Bärs Bio Blog",
     "tags": [
       "german"
     ],
@@ -227500,6 +227234,7 @@
   },
   {
     "url": "https://bastibe.de",
+    "title": "Bastian Bechtold",
     "tags": [
       "apps"
     ],
@@ -228353,18 +228088,6 @@
     "mastodon": "https://fosstodon.org/@macosxguru"
   },
   {
-    "url": "https://bh4.ru",
-    "title": "George Bartolomey",
-    "desc": "George Bartolomey’s webpage Hey, web-surfer! I am George and this is my webpage. Check this out Links Links to other interesting sites on the Internet Contact me Ways to contact me Webrings ← HOTLINE WEBRING → My projects edrums [ru] Posts",
-    "tags": [
-      "indieweb"
-    ],
-    "feed": "https://bh4.ru/index.xml",
-    "active_at": "2026-03-08T14:06:33Z",
-    "posts": 2,
-    "cadence": 109.2
-  },
-  {
     "url": "https://binarydigit.net",
     "title": "Raging Against the Machines",
     "desc": "My space for photography, tech, art, and pockets of happiness.",
@@ -228980,6 +228703,7 @@
   },
   {
     "url": "https://blog.alastairtemple.co.uk",
+    "title": "Alastair Temple",
     "tags": [
       "art"
     ],
@@ -231434,6 +231158,7 @@
   },
   {
     "url": "https://blog.owenlacey.dev",
+    "title": "Owen Lacey",
     "tags": [
       "micro"
     ],
@@ -234669,6 +234394,7 @@
   },
   {
     "url": "https://calv.info",
+    "title": "Calvin French-Owen",
     "tags": [
       "software"
     ],
@@ -238301,6 +238027,7 @@
   },
   {
     "url": "https://cyrusradfar.com",
+    "title": "Cyrus Radfar",
     "desc": "I help people build.",
     "tags": [
       "ai"
@@ -241796,6 +241523,7 @@
   },
   {
     "url": "https://drmollytov.smol.pub",
+    "title": "molly's guide to cyberpunk gardening",
     "tags": [
       "life"
     ],
@@ -241860,6 +241588,7 @@
   },
   {
     "url": "https://duckrowing.com",
+    "title": "Duck Rowing",
     "desc": "by Fred McCann",
     "tags": [
       "gadgets"
@@ -243557,6 +243286,7 @@
   },
   {
     "url": "https://everest-pipkin.com",
+    "title": "Everest Pipkin",
     "desc": "Home.",
     "tags": [
       "hacking"
@@ -244071,6 +243801,7 @@
   },
   {
     "url": "https://farmergadda.neocities.org",
+    "title": "Farmer Gadda's TTRPG Hayloft",
     "desc": "Howdy, Farmhands!",
     "tags": [
       "rpg"
@@ -248197,6 +247928,7 @@
   },
   {
     "url": "https://hexaitos.com",
+    "title": "Hexaitos' Personal Website",
     "desc": "A creature from Germany who likes computers, Linux and Unix-derived systems in general, languages, photography and a bunch of other stuff!",
     "tags": [
       "linux",
@@ -248592,15 +248324,6 @@
     "cadence": 35.5,
     "github": "https://github.com/hudochenkov",
     "x": "https://x.com/xwoody"
-  },
-  {
-    "url": "https://html-chunder.neocities.org",
-    "title": "zkbro",
-    "about": "https://html-chunder.neocities.org/about",
-    "feed": "https://html-chunder.neocities.org/atom.xml",
-    "active_at": "2026-08-05T20:49:09Z",
-    "posts": 20,
-    "cadence": 2
   },
   {
     "url": "https://huffstler.github.io/blog",
@@ -254101,6 +253824,7 @@
   },
   {
     "url": "https://ladyofcode.com",
+    "title": "Lady of Code",
     "tags": [
       "ai",
       "software",
@@ -262577,6 +262301,7 @@
   },
   {
     "url": "https://oliverobscure.xyz/posts",
+    "title": "obscure blog",
     "tags": [
       "life"
     ],
@@ -263199,18 +262924,6 @@
     "posts": 32,
     "cadence": 40,
     "github": "https://github.com/morochena"
-  },
-  {
-    "url": "https://originaltyler.de",
-    "title": "Original Tyler – Klartext. Alltag. Ohne Filter.",
-    "desc": "Original Tyler: Ehrlich, direkt, sarkastisch – ein Blog über Social-Media-Wahn, Selbstoptimierung und den alltäglichen Wahnsinn.",
-    "tags": [
-      "german"
-    ],
-    "feed": "https://originaltyler.de/feed/",
-    "active_at": "2026-05-08T23:30:32Z",
-    "posts": 10,
-    "cadence": 27.4
   },
   {
     "url": "https://osedax.bearblog.dev",
@@ -265817,18 +265530,6 @@
     "cadence": 1.1
   },
   {
-    "url": "https://queen-all.com",
-    "title": "Queen All - Minimalismus, Mindset, Finanzen und alles was sonst noch interessant ist.",
-    "desc": "Minimalismus, Mindset, Finanzen und alles was sonst noch interessant ist.",
-    "tags": [
-      "german"
-    ],
-    "feed": "https://queen-all.com/feed/",
-    "active_at": "2026-08-07T17:48:12Z",
-    "posts": 10,
-    "cadence": 7
-  },
-  {
     "url": "https://racc.blog",
     "title": "Raccoon’s Trash Can",
     "desc": "Hi! I’m a raccoon, and this is my trash can. It’s full of my thoughts about the mess of being human. No human is perfect, including me, and that’s why we are so fascinating :]",
@@ -268355,18 +268056,6 @@
     "x": "https://x.com/samwize"
   },
   {
-    "url": "https://samwigglesworth.bearblog.dev",
-    "title": "selggiw",
-    "desc": "Whoever or whatever you are, thanks for coming to my page!",
-    "tags": [
-      "life"
-    ],
-    "feed": "https://samwigglesworth.bearblog.dev/feed/",
-    "active_at": "2026-11-15T22:24:58Z",
-    "posts": 27,
-    "cadence": 1.2
-  },
-  {
     "url": "https://samkapila.com",
     "title": "Home » Sameera Kapila",
     "desc": "Sameera Kapila is a product design leader, a speaker, and the author of Inclusive Design Communities.",
@@ -269022,19 +268711,6 @@
     "mastodon": "https://social.scaldra.net/@rolf"
   },
   {
-    "url": "https://scholarch.bearblog.dev",
-    "title": "Scholarch's Blog",
-    "tags": [
-      "blogging"
-    ],
-    "about": "https://scholarch.bearblog.dev/about",
-    "now": "https://scholarch.bearblog.dev/now",
-    "feed": "https://scholarch.bearblog.dev/feed/",
-    "active_at": "2026-07-29T19:46:00Z",
-    "posts": 10,
-    "cadence": 5.2
-  },
-  {
     "url": "https://schreibschatten.wordpress.com",
     "title": "schreibschatten – fühlen denken schreiben",
     "desc": "fühlen denken schreiben",
@@ -269062,13 +268738,12 @@
     "mastodon": "https://polymaths.social/@iac"
   },
   {
-    "url": "https://schuetzler.net",
+    "url": "https://www.schuetzler.net",
     "title": "Schuetzler.net",
     "desc": "I'm Ryan, I'm a professor, and sometimes I write about things I'm thinking about or working on. I don't know anything, and my opinions are subject to change.",
     "tags": [
       "ai"
     ],
-    "about": "https://www.schuetzler.net/about/",
     "feed": "https://www.schuetzler.net/rss/",
     "active_at": "2026-12-06T01:48:00Z",
     "posts": 17,
@@ -269746,6 +269421,7 @@
   },
   {
     "url": "https://seneth.me",
+    "title": "Seneth's Site",
     "tags": [
       "econ",
       "music"
@@ -269943,7 +269619,7 @@
   {
     "url": "https://shahaliyev.org",
     "title": "Ismayil Shahaliyev",
-    "desc": "{“en”= ”Computer Scientist International Chess Master”, “az”= ”Kompüter Alimi Beynəlxalq Şahmat Ustası”}",
+    "desc": "Computer scientist and international chess master.",
     "tags": [
       "lit"
     ],
@@ -270929,18 +270605,6 @@
     ]
   },
   {
-    "url": "https://slipfast.bearblog.dev",
-    "title": "slipfast",
-    "desc": "Wouldn’t call myself an artist, but I draw. I like language stuff like etymology & conlanging",
-    "tags": [
-      "art"
-    ],
-    "feed": "https://slipfast.bearblog.dev/feed/",
-    "active_at": "2026-07-31T10:35:56Z",
-    "posts": 10,
-    "cadence": 3.1
-  },
-  {
     "url": "https://sleepyram.bearblog.dev",
     "title": "sleepy ram",
     "desc": "A blog for endless tinkering,\\ an archive of whatever,\\ half-baked thoughts, rants and ideas\\ for fun, for catharsis 2026",
@@ -271539,6 +271203,7 @@
   },
   {
     "url": "https://spool-five.com/posts",
+    "title": "Spool Five",
     "desc": "A personal Blog for capturing thoughts and musings on philosophy, life, coding, the web, and more. Author: Eoin Carney",
     "tags": [
       "hacking"
@@ -275334,6 +274999,7 @@
   },
   {
     "url": "https://tofutush.github.io",
+    "title": "Tofutush's blog",
     "tags": [
       "week"
     ],
@@ -275923,6 +275589,7 @@
   },
   {
     "url": "https://tulips.pckt.blog",
+    "title": "Tulips",
     "desc": "my lil experimental art writing thing • pckt style!",
     "tags": [
       "micro"
@@ -277206,6 +276873,7 @@
   },
   {
     "url": "https://volpe.envs.net/blog.html",
+    "title": "Volpe's Blog",
     "tags": [
       "ai",
       "apps",
