@@ -64,7 +64,11 @@ export type Blog =
 // Bot-blocks, plus unedited theme/host boilerplate that describes the
 // generator instead of the blog.
 const JUNK =
-  /^(just a moment|attention required|access denied|checking your browser|please wait|verifying you are human|prove you.re a human|403 forbidden|404|example domain|a blog powered by hashnode|examplesite description|description will go into a meta tag|a minimal, responsive and feature-rich jekyll theme|minimal hugo blog theme|jekyll twitter bootstrap is a jekyll theme|front page content this website is powered by gitlab pages|what.s a website description like you doing|some homepage text)/i;
+  /^(just a moment|attention required|access denied|checking your browser|please wait|verifying you are human|prove you.re a human|403 forbidden|404|example domain|a blog powered by hashnode|examplesite description|description will go into a meta tag|a minimal, responsive and feature-rich jekyll theme|minimal hugo blog theme|jekyll twitter bootstrap is a jekyll theme|front page content this website is powered by gitlab pages|what.s a website description like you doing|some homepage text|making sure you.re not a bot|verifying([^\p{L}\p{N}]*$| your)|redirecting([^\p{L}\p{N}]*$| to | you )|loading( posts)?[^\p{L}\p{N}]*$|just another wordpress|thoughts, stories and ideas[^\p{L}\p{N}]*$|pika is a pretty good blogging platform|.{1,80} is a blog on the pika blogging platform|follow @\S+ on micro\.blog|visit the post for more|your_site_description|description( of page)?$|desc$|none$|undefined$|lorem ipsum|notion blog$|forked from gatsby|a simple, retro theme for hugo|a clean, minimal blog powered by hugo|(please )?ignore all previous instructions)/iu;
+
+// Page names and theme defaults that say nothing about whose blog it is. The site shows the address instead.
+const PLACEHOLDER_TITLE =
+  /^(home ?page|home|blog|my ?blog|my blog_title_here|my test page|index|posts|all posts|articles|about( me)?|notes|welcome|portfolio|writing|start here|feed|redirect|medium|bluesky|pckt|download-circle)[^\p{L}\p{N}]*$/iu;
 
 // Some themes (Bear Blog above all) leave their own machinery in the
 // description meta tag instead of rendering it: an HTML comment whose "<"
@@ -74,6 +78,9 @@ const JUNK =
 // generator noise, not the author's words, so it is cut rather than kept.
 const LEAK =
   /<!--|!--|\{\{|\{%|window\.\w+\s*=|document\.\w+\(|\bgtag\(|(?:\b(?:div|span|p|a|img|iframe|script|style|button|input|form)\s+)?(?:style|href|src|class|width|height|alt|id)\s*=\s*"/i;
+
+// A stylesheet scraped as text.
+const CSS = /@keyframes\b|\{\s*[\w-]+\s*:[^{}]*;/i;
 
 export const clean = (s?: string): string | undefined => {
   if (!s) return undefined;
@@ -90,10 +97,13 @@ export const clean = (s?: string): string | undefined => {
     );
   const leak = LEAK.exec(t);
   if (leak) t = t.slice(0, leak.index);
-  t = t.replace(/\s+/g, " ").trim().slice(0, 300).replace(
-    /[\ud800-\udbff]$/,
-    "",
-  ).trim();
+  if (CSS.test(t)) return undefined;
+  t = t.replace(/\s+/g, " ")
+    .replace(/ ?[|:–—-] ?just another wordpress(\.com)? (site|weblog)\W*$/i, "")
+    .trim().slice(0, 300).replace(
+      /[\ud800-\udbff]$/,
+      "",
+    ).trim();
   // Requires a letter, a digit, or an emoji: "..." and "…" are theme filler,
   // but a wall of frogs is a real description.
   return !t || JUNK.test(t) || !/[\p{L}\p{N}\p{So}]/u.test(t) ? undefined : t;
@@ -144,12 +154,15 @@ export const extractLinks = (html: string, base: string): Link[] => {
 };
 
 // An unclosed <title> holds the rest of the page as text, so the title ends at the first "<" outside a comment.
-export const extractTitle = (html: string): string | undefined =>
-  clean(
+export const extractTitle = (html: string): string | undefined => {
+  const title = clean(
     elements(html, ["title"])[0]?.text.replace(/<!--[\s\S]*?-->/g, " ").split(
       "<",
     )[0],
   );
+  return [title, clean(extractMeta(html, "og:site_name"))]
+    .find((t) => t && !PLACEHOLDER_TITLE.test(t));
+};
 
 export const extractMeta = (html: string, key: string): string | undefined => {
   const meta = elements(html, ["meta"]).find((e) =>
@@ -186,7 +199,7 @@ export const extractPage = (own: Link[], name: string): string | undefined =>
   own.find((l) => l.href.pathname.replace(/\/$/, "") === `/${name}`)?.href.href;
 
 export const stripWww = (host: string): string =>
-  host.toLowerCase().replace(/^(www|mobile)\./, "");
+  host.toLowerCase().replace(/^(www|mobile)\./, "").replace(/\.$/, "");
 
 export const sameSite = (a: string, b: string): boolean => {
   const [x, y] = [stripWww(a), stripWww(b)];
@@ -196,11 +209,11 @@ export const sameSite = (a: string, b: string): boolean => {
 // panr authors a popular Hugo theme; ghost/svbtle/tumblr are host platforms.
 // Their links ride along in footers and get mistaken for the blog's author.
 const GH_DENY = new Set(
-  "about apps blog collections contact customer-stories enterprise events explore features join login marketplace notifications orgs panr pricing readme security settings site sponsors team topics trending"
+  "about apps blog collections contact customer-stories enterprise events explore features join login marketplace notifications orgs panr pricing readme search security settings site sponsors team topics trending"
     .split(" "),
 );
 const X_DENY = new Set(
-  "explore ghost hashtag home i intent login messages notifications panr privacy search settings share signup svbtle tos tumblr"
+  "buttondown explore ghost hashnode hashtag home i intent login messages notifications panr privacy search settings share signup social substack svbtle tos tumblr"
     .split(" "),
 );
 // mastodon.* and mstdn.* hosts match by prefix; this list is the rest.
@@ -328,7 +341,11 @@ const isFeedHost = (host: string): boolean =>
 
 const feedOk = (feed: string, blogUrl: string): boolean => {
   const u = URL.parse(feed);
+  // WordPress and Blogger also advertise a feed of reader comments.
   return !!u && canonUrl(feed) !== canonUrl(blogUrl) &&
+    !/\/comments\/(feed|default)(\/|$)|[?&]feed=comments-/.test(
+      u.pathname + u.search,
+    ) &&
     (sameSite(u.hostname, new URL(blogUrl).hostname) ||
       isFeedHost(stripWww(u.hostname)));
 };
@@ -359,6 +376,7 @@ export const CITY = /^\S[^\t\n\r]*, [A-Z]{2}$/;
 
 export const canonUrl = (raw: string): string => {
   const u = new URL(raw.trim());
+  u.hostname = u.hostname.replace(/\.$/, "");
   return (u.origin + u.pathname).replace(/\/+$/, "") + u.search;
 };
 
@@ -454,12 +472,40 @@ export const normalize = (blog: Blog): Blog => {
     if (!val) continue;
     // KEYS puts title first, so out.title is settled by now. A desc that only
     // repeats it renders as the same line twice.
+    if (key === "title" && PLACEHOLDER_TITLE.test(val)) continue;
     if (key === "desc" && val.toLowerCase() === out.title?.toLowerCase()) {
       continue;
     }
     out[key] = val;
   }
   return out;
+};
+
+// How closely a blog's address fits a story's: its own host and folder, then a parent domain, then the rest.
+const fit = (blogUrl: string, storyUrl: string): number => {
+  const [b, s] = [new URL(blogUrl), new URL(storyUrl)];
+  const [bh, sh] = [stripWww(b.hostname), stripWww(s.hostname)];
+  const dir = b.pathname.replace(/\/$/, "");
+  if (sh === bh) {
+    return (s.pathname + "/").startsWith(dir + "/") ? 1000 + dir.length : 0;
+  }
+  return sh.endsWith("." + bh) ? bh.length : 0;
+};
+
+// HN search matches parent and child domains, so example.com and p.example.com both collect a story on p.example.com.
+// NOTE: A story stays with the listed blog that fits it best. Alternative: match hosts exactly. A blog that moved to a subdomain then loses its older stories.
+export const normalizeAll = (blogs: Blog[]): Blog[] => {
+  const out = blogs.map(normalize);
+  const best = new Map<string, number>();
+  for (const b of out) {
+    for (const h of b.hn ?? []) {
+      best.set(h.id, Math.max(best.get(h.id) ?? 0, fit(b.url, h.url)));
+    }
+  }
+  return out.map(({ hn, ...b }) => {
+    const own = hn?.filter((h) => fit(b.url, h.url) === best.get(h.id));
+    return own?.length ? { ...b, hn: own } : b;
+  });
 };
 
 // Counts decoded bytes, because content-length is the gzip size or absent.
@@ -499,6 +545,10 @@ const fetchHtml = async (
     throw new Error(`redirected to ${res.url}`);
   }
   if (body.includes("�")) throw new Error("mojibake");
+  // Anubis answers 200 with its own title and its author's profiles.
+  if (/<title>\s*(making sure you|verifying your|just a moment)/i.test(body)) {
+    throw new Error("a bot check, not the blog");
+  }
   return { html: body.slice(0, MAX_HTML), base: res.url };
 };
 
@@ -790,35 +840,45 @@ export const publishedAt = (r: Record<string, unknown>, url: string) => {
   return r.published_at.getTime();
 };
 
-// Published times, in ms, of every feed_item row whose feed is in `feeds`.
+// Published times, in ms, of every item whose feed is in `feeds`.
+// NOTE: feed_item holds a row per version of an item, and the newest fetched_at wins. Alternative: count each row. An edited post then counts many times and pulls the median gap to 0.
 export const loadFeedTimes = async (
   store: Store,
   feeds: Set<string>,
 ): Promise<Map<string, number[]>> => {
-  const out = new Map<string, number[]>();
+  const items = new Map<
+    string,
+    Map<string, { fetched: number; t: number | null }>
+  >();
   const read = await readFeedItem(
     store,
-    ["feed", "published_at"],
+    ["feed", "item", "fetched_at", "published_at"],
     (rows, url) => {
       for (const r of rows) {
-        if (typeof r.feed !== "string") {
+        if (
+          typeof r.feed !== "string" || typeof r.item !== "string" ||
+          !(r.fetched_at instanceof Date)
+        ) {
           throw storeError(
             "Malformed feed_item row",
-            "feed as a string",
-            JSON.stringify(r.feed),
+            "feed and item as strings, and fetched_at as a timestamp",
+            JSON.stringify([r.feed, r.item, r.fetched_at]),
             url,
           );
         }
         const t = publishedAt(r, url);
-        if (t === null || !feeds.has(r.feed)) continue;
-        const list = out.get(r.feed) ?? [];
-        list.push(t);
-        out.set(r.feed, list);
+        if (!feeds.has(r.feed)) continue;
+        const byItem = items.get(r.feed) ?? new Map();
+        items.set(r.feed, byItem);
+        const fetched = r.fetched_at.getTime();
+        if (fetched >= (byItem.get(r.item)?.fetched ?? -Infinity)) {
+          byItem.set(r.item, { fetched, t });
+        }
       }
     },
   );
   // A wrong bucket or a feed URL form that differs from shelob's feed_list matches nothing.
-  if (feeds.size && !out.size) {
+  if (feeds.size && !items.size) {
     throw storeError(
       "No feed_item row matches any blog feed",
       `rows for some of ${feeds.size} feeds`,
@@ -826,7 +886,12 @@ export const loadFeedTimes = async (
       `${store.endpoint}/${store.bucket}/table/feed_item.json`,
     );
   }
-  return out;
+  return new Map(
+    [...items].map(([feed, byItem]) => [
+      feed,
+      [...byItem.values()].flatMap(({ t }) => (t === null ? [] : [t])),
+    ]),
+  );
 };
 
 // Plenty of blogs serve a feed without advertising it in <head>. Probing the
@@ -1111,14 +1176,23 @@ if (import.meta.main) {
     const times = targets.length
       ? await loadFeedTimes(storeFromEnv(), feeds)
       : undefined;
+    const feedless = targets.filter((b) => !b.feed);
     await pool(targets, CONCURRENCY, (b) => enrich(b, c, times));
+    // A homepage can advertise the feed of the author's other blog, and the blogs.json test allows one entry per feed.
+    for (const b of feedless) {
+      if (!b.feed) continue;
+      if (feeds.has(b.feed)) {
+        console.error(`${b.url}: ${b.feed} belongs to another listed blog`);
+        delete b.feed;
+      } else feeds.add(b.feed);
+    }
     if (targets.length && (c.pageOk === 0 || c.hnOk === 0)) {
       throw new Error(
         `systemic failure (${c.pageOk}/${targets.length} pages, ${c.hnOk}/${targets.length} hn); ` +
           `refusing to write blogs.json`,
       );
     }
-    const out = JSON.stringify(blogs.map(normalize), null, 2) + "\n";
+    const out = JSON.stringify(normalizeAll(blogs), null, 2) + "\n";
     if (out !== raw) await Deno.writeTextFile("blogs.json", out);
     summary(`${targets.length} blogs: `);
   }

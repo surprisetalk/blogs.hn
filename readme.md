@@ -75,15 +75,16 @@ deno run --env-file=.env --allow-env=SHELOB_ACCOUNT_ID,SHELOB_ACCESS_KEY_ID,SHEL
 The full refresh reads each blog's `active_at`, `posts`, and `cadence` from
 shelob's `feed_item` table (a read-only R2 bucket) and fetches no known feed.
 `active_at` is the newest post's date, `posts` counts every dated item shelob
-has seen, and `cadence` is the median days between posts. A blog with no feed
-has none of the three. A blog that advertises no feed gets the conventional
-paths (`/feed.xml`, `/index.xml`, `/feeds/posts/default`, …) probed. `.env`
-(git-ignored) needs `SHELOB_ACCOUNT_ID`, `SHELOB_ACCESS_KEY_ID`,
-`SHELOB_SECRET_ACCESS_KEY`, and `SHELOB_BUCKET`. A blog whose feed has no rows
-there keeps its stats, but the run fails when no blog feed has rows, when the
-table is over 48 hours old, or when the rows read differ from the manifest's
-count. A feed found by the scrape in a full run gets its stats once shelob has
-fetched it. Adding blogs by URL needs no keys.
+has seen (once each, at its newest version), and `cadence` is the median days
+between posts. A blog with no feed has none of the three. A blog that advertises
+no feed gets the conventional paths (`/feed.xml`, `/index.xml`,
+`/feeds/posts/default`, …) probed. `.env` (git-ignored) needs
+`SHELOB_ACCOUNT_ID`, `SHELOB_ACCESS_KEY_ID`, `SHELOB_SECRET_ACCESS_KEY`, and
+`SHELOB_BUCKET`. A blog whose feed has no rows there keeps its stats, but the
+run fails when no blog feed has rows, when the table is over 48 hours old, or
+when the rows read differ from the manifest's count. A feed found by the scrape
+in a full run gets its stats once shelob has fetched it. Adding blogs by URL
+needs no keys.
 
 The refresh fills in missing fields (title, desc, feed, about, now, and
 github/bluesky/x/mastodon profiles found on the blog's homepage or /about page)
@@ -113,9 +114,10 @@ with the ISO country code. A town takes its nearby big city: Brooklyn is
 
 Every write also normalizes the whole file: fields are sorted, text is trimmed,
 and anything that cannot be attributed to the blog is dropped (off-site /about
-and /now links, feeds belonging to somebody else, HackerNews stories pointing at
-another domain). CI rejects a pull request whose `blogs.json` is not normalized.
-Normalize it by hand with:
+and /now links, comment feeds and feeds belonging to somebody else, placeholder
+titles such as "Home", HackerNews stories pointing at another domain). A story
+that fits two listed blogs stays with the closer address. CI rejects a pull
+request whose `blogs.json` is not normalized. Normalize it by hand with:
 
 ```bash
 deno run --allow-read=blogs.json --allow-write=blogs.json refresh.ts --fmt
@@ -139,12 +141,15 @@ Pages deploy hook every 2 hours. The hook URL is a secret in `.env.deploy`.
 
 `blogs.json` is the whole directory, and the
 [OPML export](https://blogs.hn/blogs.hn.opml) carries every feed in it. The
-front page is smaller on purpose: a blog is eligible only if it has a title and
-a feed, has posted within two years, and says something about itself, and the
-page then draws a weighted random sample of 1000 from that pool — better blogs
-are likelier to appear, but the page rebuilds every 2 hours, so the rest get
-their turn. Being left off the page is not a judgement on a blog; it missed one
-of these or the draw.
+front page is smaller on purpose: a blog is eligible only if it has a feed, has
+posted within two years, and says something about itself, and the page then
+draws a weighted random sample of 1000 from that pool — better blogs are
+likelier to appear, but the page rebuilds every 2 hours, so the rest get their
+turn. Being left off the page is not a judgement on a blog; it missed one of
+these or the draw.
+
+[/all](https://blogs.hn/all) lists every blog on one page, one line each, for
+the browser's find-in-page. [/city/](https://blogs.hn/city/) lists every city.
 
 Each tag gets a page at `/c/<tag>` with the same eligibility and sample, and
 every listing page starts with a line of links to every tag. Each city gets a

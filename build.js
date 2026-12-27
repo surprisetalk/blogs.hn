@@ -6,7 +6,14 @@ fs.copyFileSync("style.css", "dist/style.css");
 const raw = fs.readFileSync("./template.html", "utf-8");
 // A formatter once rewrote the slot as {{ body }}, and replace() then built pages with no body.
 // status.ts reads the stamp from this exact meta tag.
-for (const slot of ["{{body}}", '<meta name="built" content="{{built}}" />']) {
+for (
+  const slot of [
+    "{{body}}",
+    '<meta name="built" content="{{built}}" />',
+    "<title>{{title}}</title>",
+    'href="https://blogs.hn{{path}}"',
+  ]
+) {
   const n = raw.split(slot).length - 1;
   if (n !== 1) {
     throw new Error(
@@ -43,9 +50,9 @@ allBlogs.forEach((blog, i) => {
 });
 
 // The directory holds far more blogs than belong on one page. Show the best
-// PAGE_SIZE of them; the full list lives in blogs.json and the OPML export.
+// PAGE_SIZE of them; /all, blogs.json, and the OPML export hold the full list.
 const PAGE_SIZE = 1000;
-const STORIES_PER_BLOG = 10;
+const STORIES_PER_BLOG = 3;
 const YEAR = 31557600000;
 
 // Years since the newest post. Null when there is no feed or no dated entries.
@@ -53,12 +60,11 @@ const idleYears = (blog) =>
   blog.active_at ? (Date.now() - Date.parse(blog.active_at)) / YEAR : null;
 
 // To earn a spot a blog must be followable (a feed), demonstrably alive, and
-// say something about itself. Anything that fails is still in blogs.json.
+// say something about itself. An untitled blog goes by its address. Anything that fails is still in blogs.json.
 const qualifies = (blog) => {
   const idle = idleYears(blog);
   return (
     !!blog.url &&
-    !!blog.title &&
     !!blog.feed &&
     idle !== null &&
     idle <= 2 &&
@@ -191,8 +197,8 @@ const card = (blog) => {
     .filter((x) => x)
     .join(" • ");
 
-  // qualifies() requires a title and a feed, so neither side is empty.
-  index += `<p><strong>${esc(blog.title)} • ${links}</strong></p>`;
+  const title = blog.title ? `${esc(blog.title)} • ` : "";
+  index += `<p><strong>${title}${links}</strong></p>`;
   if (blog.desc) index += `<p class="small"><em>${esc(blog.desc)}</em></p>`;
   if (blog.hn) {
     index += `<table>`;
@@ -201,16 +207,12 @@ const card = (blog) => {
       .sort((a, b) => b.points - a.points)
       .slice(0, STORIES_PER_BLOG);
     for (const { id, comments, created_at, points, url, title } of stories) {
-      index += `
-        <tr>
-          <td>${points}</td>
-          <td><a href="https://news.ycombinator.com/item?id=${
-        esc(id)
-      }">${comments}</a></td>
-          <td>${esc(created_at.slice(0, 4))}</td>
-          <td><a href="${esc(url)}">${esc(title)}</a></td>
-        </tr>
-      `;
+      index +=
+        `<tr><td>${points}</td><td><a href="https://news.ycombinator.com/item?id=${
+          esc(id)
+        }">${comments}</a></td><td>${
+          esc(created_at.slice(0, 4))
+        }</td><td><a href="${esc(url)}">${esc(title)}</a></td></tr>`;
     }
     index += `</table>`;
   }
@@ -238,32 +240,102 @@ const script = `
   </script>
 `;
 
-// The script sits after main, because shuffle() reorders every child of main.
-const listing = (head, pool) =>
-  // A function, because a string replacement reads $` and $& in blog titles as patterns.
+// Functions, because a string replacement reads $` and $& in blog titles as patterns.
+// One pass, so a slot name in a blog's text stays as it is.
+const render = (title, path, body) =>
   template.replace(
-    "{{body}}",
-    () =>
-      `${head}<main id="index">${
-        sample(pool).map(card).join("")
-      }</main>${script}`,
+    /\{\{(title|path|body)\}\}/g,
+    (_, slot) => ({ title: esc(title), path, body })[slot],
   );
 
-fs.writeFileSync("./dist/index.html", listing(nav(), qualified));
+// The script sits after main, because shuffle() reorders every child of main.
+const listing = (title, path, head, pool) =>
+  render(
+    title,
+    path,
+    `${head}<main id="index">${
+      sample(pool).map(card).join("")
+    }</main>${script}`,
+  );
+
+fs.writeFileSync(
+  "./dist/index.html",
+  listing("blogs.hn", "/", nav(), qualified),
+);
+
+const address = (blog) =>
+  blog.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+// NOTE: /all is one line per blog, for the browser's find-in-page. Alternative: a search box. It needs JavaScript and an index.
+fs.writeFileSync(
+  "./dist/all.html",
+  render(
+    "All blogs - blogs.hn",
+    "/all",
+    `<main id="all"><ul class="small">${
+      allBlogs
+        .map((blog) => [address(blog), blog])
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([a, blog]) =>
+          `<li><a href="${esc(blog.url)}">${esc(a)}</a> ${
+            esc(blog.title || "")
+          }</li>`
+        )
+        .join("")
+    }</ul></main>`,
+  ),
+);
+
+// Without a 404.html, Cloudflare Pages answers every unknown address with the front page and status 200.
+fs.writeFileSync(
+  "./dist/404.html",
+  render(
+    "Not found - blogs.hn",
+    "/404",
+    `<main id="about"><div><h2>not found</h2><p>Try <a href="/">the front page</a>, <a href="/all">every blog</a>, or <a href="/city/">the cities</a>.</p></div></main>`,
+  ),
+);
 // A tag or city that empties must lose its page.
 for (const dir of ["dist/c", "dist/city"]) {
   fs.rmSync(dir, { recursive: true, force: true });
   fs.mkdirSync(dir);
 }
 for (const [t, pool] of tags) {
-  fs.writeFileSync(`./dist/c/${t}.html`, listing(nav(t), pool));
+  fs.writeFileSync(
+    `./dist/c/${t}.html`,
+    listing(`${t} blogs - blogs.hn`, `/c/${t}`, nav(t), pool),
+  );
 }
 for (const [s, { name, blogs }] of cities) {
   fs.writeFileSync(
     `./dist/city/${s}.html`,
-    listing(nav() + heading(name), blogs),
+    listing(
+      `Blogs in ${name} - blogs.hn`,
+      `/city/${s}`,
+      nav() + heading(name),
+      blogs,
+    ),
   );
 }
+
+// By country, then city. The country code ends each slug.
+const country = ([s]) => s.slice(-2);
+fs.writeFileSync(
+  "./dist/city/index.html",
+  render(
+    "Cities - blogs.hn",
+    "/city/",
+    `<main id="all"><ul class="small">${
+      [...cities]
+        .sort((a, b) =>
+          country(a).localeCompare(country(b)) || a[0].localeCompare(b[0])
+        )
+        .map(([s, { name, blogs }]) =>
+          `<li><a href="/city/${s}">${esc(name)}</a> ${blogs.length}</li>`
+        )
+        .join("")
+    }</ul></main>`,
+  ),
+);
 
 const about = `
   <div>
@@ -283,7 +355,7 @@ const about = `
 
 fs.writeFileSync(
   "./dist/about.html",
-  template.replace("{{body}}", () => `<main id="about">${about}</main>`),
+  render("About - blogs.hn", "/about", `<main id="about">${about}</main>`),
 );
 
 fs.writeFileSync(
