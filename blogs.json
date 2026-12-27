@@ -41490,6 +41490,18 @@
     ]
   },
   {
+    "url": "https://bgezer.com",
+    "title": "Bahadir Gezer",
+    "desc": "A software engineer on what a phone gets wrong at a plane window, git and AI agents, and finding a flat, with figures to play with and tested code.",
+    "about": "https://bgezer.com/about/",
+    "now": "https://bgezer.com/now/",
+    "feed": "https://bgezer.com/rss.xml",
+    "active_at": "2026-12-25T00:00:00Z",
+    "posts": 9,
+    "cadence": 0,
+    "github": "https://github.com/bahadirgezer"
+  },
+  {
     "url": "https://bhankas.org",
     "title": "bhankas | bhankas",
     "desc": "ramblings of an adhd-riddled soul",
