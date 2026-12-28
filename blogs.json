@@ -280318,5 +280318,18 @@
         "id": "26945263"
       }
     ]
+  },
+  {
+    "url": "https://magpiescraper.com",
+    "title": "Magpie",
+    "desc": "Every release of Magpie, a local-first AI web scraper, crawler, and site monitor that runs on your own machine.",
+    "tags": [
+      "devtools"
+    ],
+    "feed": "https://magpiescraper.com/changelog/rss.xml",
+    "active_at": "2026-12-27T00:00:00Z",
+    "posts": 40,
+    "cadence": 2,
+    "github": "https://github.com/motherlodelab"
   }
 ]
