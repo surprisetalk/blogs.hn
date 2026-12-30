@@ -268146,37 +268146,6 @@
     "cadence": 8.5
   },
   {
-    "url": "https://runarcn.no",
-    "title": "runarcn.no",
-    "desc": "runarcn",
-    "tags": [
-      "gadgets"
-    ],
-    "feed": "https://runarcn.no/feed/",
-    "active_at": "2026-12-28T15:40:16Z",
-    "posts": 16,
-    "cadence": 11.7,
-    "mastodon": "https://wetdry.world/@larrythecow",
-    "hn": [
-      {
-        "created_at": "2026-08-05T19:50:13Z",
-        "title": "I'm switching my phone from Android to Linux",
-        "url": "https://runarcn.no/android-to-linux/",
-        "points": 483,
-        "comments": 530,
-        "id": "49188022"
-      },
-      {
-        "created_at": "2026-09-15T17:47:23Z",
-        "title": "Leaving Proton Mail",
-        "url": "https://runarcn.no/leaving-proton-mail/",
-        "points": 32,
-        "comments": 34,
-        "id": "49716094"
-      }
-    ]
-  },
-  {
     "url": "https://rusroleplayrants.com",
     "title": "Ru's Roleplay Rants",
     "tags": [
